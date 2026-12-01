@@ -4,6 +4,7 @@ require "test_helper"
 require "json"
 require "stringio"
 require "control_check/cli"
+require "control_check/summary"
 
 class TestCLI < Minitest::Test
   include GitRepo
@@ -27,5 +28,13 @@ class TestCLI < Minitest::Test
     _, out = run_check(root)
 
     assert_equal ControlCheck::Check.new(root).report.to_json, File.read(File.join(out, "control_check_report.json"))
+  end
+
+  def test_writes_the_summary
+    root = codebase
+    _, out = run_check(root)
+
+    expected = ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_json
+    assert_equal expected, File.read(File.join(out, "control_check_summary.json"))
   end
 end
