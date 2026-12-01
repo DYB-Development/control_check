@@ -4,10 +4,12 @@ module ControlCheck
   module Controls
     class SupportSession
       SIGN_IN_CALLS = %w[sign_in bypass_sign_in start_support_session impersonate_user].freeze
+      ACTING_AS_GEMS = %w[pretender devise_masquerade switch_user].freeze
 
-      def initialize(config, index:)
+      def initialize(config, index:, locked_gems: [])
         @config = config
         @index = index
+        @locked_gems = locked_gems
       end
 
       def result
@@ -18,7 +20,11 @@ module ControlCheck
       private
 
       def findings
-        not_defined + not_answering_through + defined_again + stray_sign_ins
+        not_defined + not_answering_through + defined_again + stray_sign_ins + acting_as_gems
+      end
+
+      def acting_as_gems
+        (@locked_gems & ACTING_AS_GEMS).map { |name| { "finding" => "acts as another user", "gem" => name } }
       end
 
       def stray_sign_ins
