@@ -13,6 +13,10 @@ module ControlCheck
       git("ls-tree", "-r", "-z", "--name-only", "HEAD").split("\0")
     end
 
+    def read(path)
+      git("cat-file", "blob", "HEAD:#{path}")
+    end
+
     private
 
     def git(*args)

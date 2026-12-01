@@ -12,4 +12,11 @@ class TestCommittedFiles < Minitest::Test
 
     assert_equal ["app/models/user.rb"], ControlCheck::CommittedFiles.new(dir).paths
   end
+
+  def test_reads_a_file_as_committed_ignoring_uncommitted_edits
+    dir = build_repo("app/models/user.rb" => "class User; end\n")
+    write_files(dir, "app/models/user.rb" => "class User; encrypts :ssn; end\n")
+
+    assert_equal "class User; end\n", ControlCheck::CommittedFiles.new(dir).read("app/models/user.rb")
+  end
 end
