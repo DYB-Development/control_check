@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "control_check/source_index"
+require "control_check/controls/support_session"
+
+class TestSupportSession < Minitest::Test
+  CONFIG = {
+    "sign_in_method" => "current_user",
+    "support_session_method" => "effective_person",
+    "sign_in_files" => ["app/controllers/support_sign_ins_controller.rb"]
+  }.freeze
+
+  SWITCH = "app/controllers/concerns/support_switch.rb"
+  SWITCH_SOURCE = "module SupportSwitch\n  def current_user\n    effective_person\n  end\nend\n"
+
+  def result(sources = { SWITCH => SWITCH_SOURCE })
+    ControlCheck::Controls::SupportSession.new(CONFIG, index: ControlCheck::SourceIndex.new(sources)).result
+  end
+
+  def test_passes_when_the_sign_in_method_is_defined_once_and_answers_through_the_support_session
+    assert result["passed"]
+  end
+end
