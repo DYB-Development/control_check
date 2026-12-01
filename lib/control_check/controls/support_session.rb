@@ -5,11 +5,13 @@ module ControlCheck
     class SupportSession
       SIGN_IN_CALLS = %w[sign_in bypass_sign_in start_support_session impersonate_user].freeze
       ACTING_AS_GEMS = %w[pretender devise_masquerade switch_user].freeze
+      IMPERSONATING = /impersonat|masquerad/i
 
-      def initialize(config, index:, locked_gems: [])
+      def initialize(config, index:, locked_gems: [], routes: [])
         @config = config
         @index = index
         @locked_gems = locked_gems
+        @routes = routes
       end
 
       def result
@@ -20,7 +22,14 @@ module ControlCheck
       private
 
       def findings
-        not_defined + not_answering_through + defined_again + stray_sign_ins + acting_as_gems
+        not_defined + not_answering_through + defined_again + stray_sign_ins + acting_as_gems + impersonating_routes
+      end
+
+      def impersonating_routes
+        @routes.select { |route| route.text.match?(IMPERSONATING) }.map do |route|
+          { "finding" => "leads to an action that impersonates", "route" => route.text,
+            "file" => route.file, "line" => route.line }
+        end
       end
 
       def acting_as_gems

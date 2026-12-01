@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "control_check/source_index"
+require "control_check/routes"
 require "control_check/controls/support_session"
 
 class TestSupportSession < Minitest::Test
@@ -14,9 +15,10 @@ class TestSupportSession < Minitest::Test
   SWITCH = "app/controllers/concerns/support_switch.rb"
   SWITCH_SOURCE = "module SupportSwitch\n  def current_user\n    effective_person\n  end\nend\n"
 
-  def result(sources = { SWITCH => SWITCH_SOURCE }, locked_gems: [])
+  def result(sources = { SWITCH => SWITCH_SOURCE }, locked_gems: [], routes: {})
     ControlCheck::Controls::SupportSession.new(CONFIG, index: ControlCheck::SourceIndex.new(sources),
-                                                       locked_gems: locked_gems).result
+                                                       locked_gems: locked_gems,
+                                                       routes: ControlCheck::Routes.new(routes).routes).result
   end
 
   def test_passes_when_the_sign_in_method_is_defined_once_and_answers_through_the_support_session
@@ -65,5 +67,13 @@ class TestSupportSession < Minitest::Test
     found = result(locked_gems: %w[pretender rails])["findings"]
 
     assert_equal [{ "finding" => "acts as another user", "gem" => "pretender" }], found
+  end
+
+  def test_raises_a_finding_naming_a_route_to_an_action_that_mentions_impersonating
+    routes = { "config/routes.rb" => "Rails.application.routes.draw do\n  get :settings\n  post \"users/:id/act\", to: \"users#impersonate\"\nend\n" }
+
+    expected = [{ "finding" => "leads to an action that impersonates", "route" => "post \"users/:id/act\", to: \"users#impersonate\"",
+                  "file" => "config/routes.rb", "line" => 3 }]
+    assert_equal expected, result(routes: routes)["findings"]
   end
 end
