@@ -10,21 +10,29 @@ module ControlCheck
     REPORT_FILE = "control_check_report.json"
     SUMMARY_FILE = "control_check_summary.json"
 
-    def initialize(root:, stdout:)
+    def initialize(root:, stdout:, stderr: $stderr)
       @root = root
       @stdout = stdout
+      @stderr = stderr
     end
 
     def run(argv)
       out = options(argv).fetch(:out, @root)
       report = Check.new(@root).report
-      FileUtils.mkdir_p(out)
-      File.write(File.join(out, REPORT_FILE), report.to_json)
-      File.write(File.join(out, SUMMARY_FILE), Summary.new(report).to_json)
+      write(out, report)
       report.passed? ? 0 : 1
+    rescue Error => e
+      @stderr.puts(e.message)
+      2
     end
 
     private
+
+    def write(out, report)
+      FileUtils.mkdir_p(out)
+      File.write(File.join(out, REPORT_FILE), report.to_json)
+      File.write(File.join(out, SUMMARY_FILE), Summary.new(report).to_json)
+    end
 
     def options(argv)
       parsed = {}

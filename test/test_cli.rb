@@ -64,4 +64,13 @@ class TestCLI < Minitest::Test
     assert_equal File.binread(File.join(before, "control_check_report.json")),
                  File.binread(File.join(after, "control_check_report.json"))
   end
+
+  def test_says_the_control_file_is_missing_and_exits_two_when_none_is_committed
+    root = build_repo("app/models/user.rb" => "class User; end\n")
+    stderr = StringIO.new
+
+    status = ControlCheck::CLI.new(root: root, stdout: StringIO.new, stderr: stderr).run(["check", "--out", root])
+
+    assert_equal [2, "No .control_check.yml is committed at HEAD.\n"], [status, stderr.string]
+  end
 end
