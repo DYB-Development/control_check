@@ -21,8 +21,8 @@ class TestRoutes < Minitest::Test
 
     found = routes.routes.map { |route| [route.text, route.file, route.line] }
 
-    assert_equal [["get \"/switch\", to: \"accounts#switch\"", "config/routes/accounts.rb", 1],
-                  ["resources :users do", "config/routes.rb", 2],
-                  ["post :impersonate", "config/routes.rb", 4]], found
+    assert_equal [["resources :users do", "config/routes.rb", 2],
+                  ["post :impersonate", "config/routes.rb", 4],
+                  ["get \"/switch\", to: \"accounts#switch\"", "config/routes/accounts.rb", 1]], found
   end
 end
