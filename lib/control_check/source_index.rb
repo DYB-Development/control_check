@@ -4,7 +4,7 @@ require "prism"
 
 module ControlCheck
   class SourceIndex
-    Definition = Struct.new(:name, :file, :line)
+    Definition = Struct.new(:name, :file, :line, :calls)
 
     def initialize(sources)
       @definitions = []
@@ -24,10 +24,19 @@ module ControlCheck
         super()
         @index = index
         @path = path
+        @open = []
       end
 
       def visit_def_node(node)
-        @index.add_definition(Definition.new(node.name.to_s, @path, node.location.start_line))
+        definition = Definition.new(node.name.to_s, @path, node.location.start_line, [])
+        @index.add_definition(definition)
+        @open.push(definition)
+        super
+        @open.pop
+      end
+
+      def visit_call_node(node)
+        @open.each { |definition| definition.calls << node.name.to_s }
         super
       end
     end

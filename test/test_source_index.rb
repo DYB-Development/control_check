@@ -14,4 +14,20 @@ class TestSourceIndex < Minitest::Test
 
     assert_equal [["app/controllers/concerns/switch.rb", 2], ["lib/legacy.rb", 3]], locations
   end
+
+  def test_lists_the_methods_a_definition_calls
+    index = ControlCheck::SourceIndex.new(
+      "app/controllers/concerns/switch.rb" => <<~RUBY
+        module Switch
+          def current_user
+            effective_person
+          rescue StandardError
+            end_support_session
+          end
+        end
+      RUBY
+    )
+
+    assert_equal %w[effective_person end_support_session], index.definitions("current_user").first.calls
+  end
 end
