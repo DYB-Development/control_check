@@ -47,4 +47,8 @@ class TestCheck < Minitest::Test
     ]
     assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["support_session"]["findings"]
   end
+
+  def test_leaves_out_the_support_session_control_when_the_control_file_does_not_name_it
+    assert_equal %w[encryption], ControlCheck::Check.new(codebase).report.to_h["controls"].keys
+  end
 end
