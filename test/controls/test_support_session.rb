@@ -35,4 +35,12 @@ class TestSupportSession < Minitest::Test
 
     assert_equal [{ "finding" => "is not defined", "method" => "current_user" }], found
   end
+
+  def test_raises_a_finding_naming_the_file_and_line_of_a_second_definition
+    found = result(SWITCH => SWITCH_SOURCE,
+                   "lib/legacy_auth.rb" => "module LegacyAuth\n\n  def current_user\n    effective_person\n  end\nend\n")["findings"]
+
+    expected = [{ "finding" => "is defined again", "method" => "current_user", "file" => "lib/legacy_auth.rb", "line" => 3 }]
+    assert_equal expected, found
+  end
 end

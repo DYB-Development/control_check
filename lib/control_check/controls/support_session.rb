@@ -16,7 +16,14 @@ module ControlCheck
       private
 
       def findings
-        not_defined + not_answering_through
+        not_defined + not_answering_through + defined_again
+      end
+
+      def defined_again
+        definitions.drop(1).map do |definition|
+          { "finding" => "is defined again", "method" => sign_in_method,
+            "file" => definition.file, "line" => definition.line }
+        end
       end
 
       def not_defined
