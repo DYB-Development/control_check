@@ -9,6 +9,7 @@ module ControlCheck
   class CLI
     REPORT_FILE = "control_check_report.json"
     SUMMARY_FILE = "control_check_summary.json"
+    USAGE = "Usage: control_check check [--out DIR]"
 
     def initialize(root:, stdout:, stderr: $stderr)
       @root = root
@@ -17,6 +18,20 @@ module ControlCheck
     end
 
     def run(argv)
+      command, *rest = argv
+      return usage unless command == "check"
+
+      check(rest)
+    end
+
+    private
+
+    def usage
+      @stderr.puts(USAGE)
+      64
+    end
+
+    def check(argv)
       out = options(argv).fetch(:out, @root)
       report = Check.new(@root).report
       write(out, report)
@@ -25,8 +40,6 @@ module ControlCheck
       @stderr.puts(e.message)
       2
     end
-
-    private
 
     def write(out, report)
       FileUtils.mkdir_p(out)

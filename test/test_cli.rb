@@ -73,4 +73,12 @@ class TestCLI < Minitest::Test
 
     assert_equal [2, "No .control_check.yml is committed at HEAD.\n"], [status, stderr.string]
   end
+
+  def test_refuses_a_command_it_does_not_know
+    stderr = StringIO.new
+
+    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["verify"])
+
+    assert_equal [64, "Usage: control_check check [--out DIR]\n"], [status, stderr.string]
+  end
 end
