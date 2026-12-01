@@ -1,34 +1,71 @@
-# ControlCheck
+# control_check
 
-TODO: Delete this and the text below, and describe your gem
+Reports whether the controls a Rails codebase declares exist in its committed code.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/control_check`. To experiment with that code, run `bin/console` for an interactive prompt.
+The checker shows that a control exists in code. It does not show compliance with
+any standard, and a passing report is not a certification.
 
-## Installation
-
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
-
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
-
-If bundler is not being used to manage dependencies, install the gem by executing:
-
-```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
+It reads the source committed at `HEAD` with the Prism parser and never boots the
+app. Files are listed from the commit and read from it, so an ignored file, an
+untracked file or an uncommitted edit changes nothing in the report.
 
 ## Usage
 
-TODO: Write usage instructions here
+Commit a control file named `.control_check.yml` at the root of the codebase. It names
+each attribute that is sensitive, under the class that declares it:
 
-## Development
+```yaml
+encryption:
+  User:
+    - ssn
+    - phone
+  Billing::Invoice:
+    - account_number
+```
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+Run the check from the root of the codebase:
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+```sh
+bundle exec control_check check
+bundle exec control_check check --out tmp/control_check
+```
+
+It writes `control_check_report.json` and `control_check_summary.json` to the folder it
+runs in, or to the folder `--out` names, and prints the summary.
+
+### The encryption control
+
+For each attribute the control file names, the report says whether it is encrypted
+with Rails' `encrypts`. An `encrypts` in a module the class includes counts, including
+one inside an `included do` block of a concern. Models are read from `app/` and from
+each hub folder, `hubs/<name>/app/`.
+
+Each attribute that is not encrypted is a finding naming the class, the attribute, and
+the file and line where the class is defined.
+
+### The report
+
+The report names the commit, the checker version and the SHA-256 digest of the control
+file, and holds each control's result. Its keys are sorted and it holds no time, so two
+runs on one commit with one checker version write the same bytes.
+
+### The summary
+
+The summary names the commit, the checker version, each control as `passed` or
+`failed`, and the SHA-256 digest of the report file.
+
+### Exit status
+
+- `0` when every control passed.
+- `1` when any control has a finding.
+- `2` when no `.control_check.yml` is committed at `HEAD`.
+- `64` when the command is not `check`.
+
+## Installation
+
+```ruby
+gem "control_check", group: :development, require: false
+```
 
 ## License
 
