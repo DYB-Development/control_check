@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "json"
+require "stringio"
+require "control_check/cli"
+
+class TestCLI < Minitest::Test
+  include GitRepo
+
+  def codebase(attributes = "    - ssn\n    - phone\n")
+    build_repo(
+      ".control_check.yml" => "encryption:\n  User:\n#{attributes}",
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n"
+    )
+  end
+
+  def run_check(root)
+    out = Dir.mktmpdir("control_check_out")
+    (@repos ||= []) << out
+    status = ControlCheck::CLI.new(root: root, stdout: StringIO.new).run(["check", "--out", out])
+    [status, out]
+  end
+
+  def test_writes_the_report
+    root = codebase
+    _, out = run_check(root)
+
+    assert_equal ControlCheck::Check.new(root).report.to_json, File.read(File.join(out, "control_check_report.json"))
+  end
+end
