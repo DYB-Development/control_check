@@ -29,4 +29,10 @@ class TestSupportSession < Minitest::Test
                   "method" => "current_user", "file" => SWITCH, "line" => 2 }]
     assert_equal expected, found
   end
+
+  def test_raises_a_finding_when_the_sign_in_method_is_not_defined
+    found = result(SWITCH => "module SupportSwitch\nend\n")["findings"]
+
+    assert_equal [{ "finding" => "is not defined", "method" => "current_user" }], found
+  end
 end

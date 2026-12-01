@@ -16,7 +16,13 @@ module ControlCheck
       private
 
       def findings
-        not_answering_through
+        not_defined + not_answering_through
+      end
+
+      def not_defined
+        return [] if definitions.any?
+
+        [{ "finding" => "is not defined", "method" => sign_in_method }]
       end
 
       def not_answering_through
