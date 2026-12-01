@@ -4,11 +4,15 @@ require "prism"
 
 module ControlCheck
   class ModelIndex
+    def self.model_path?(path)
+      path.start_with?("app/")
+    end
+
     def initialize(sources)
       @encrypted = Hash.new { |hash, name| hash[name] = [] }
       @includes = Hash.new { |hash, name| hash[name] = [] }
       @locations = {}
-      sources.sort.each { |path, source| Prism.parse(source).value.accept(Collector.new(self, path)) }
+      sources.select { |path, _| self.class.model_path?(path) }.sort.each { |path, source| read(path, source) }
     end
 
     def encrypted_attributes(class_name)
@@ -33,6 +37,10 @@ module ControlCheck
     end
 
     private
+
+    def read(path, source)
+      Prism.parse(source).value.accept(Collector.new(self, path))
+    end
 
     def resolve(nesting, name)
       candidates = nesting.size.downto(0).map { |depth| (nesting.first(depth) + [name]).join("::") }

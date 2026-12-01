@@ -49,4 +49,16 @@ class TestModelIndex < Minitest::Test
 
     assert_equal %w[ssn], index.encrypted_attributes("User")
   end
+
+  def test_ignores_classes_outside_the_app_folder
+    index = ControlCheck::ModelIndex.new(
+      "test/support/user.rb" => <<~RUBY
+        class User
+          encrypts :ssn
+        end
+      RUBY
+    )
+
+    assert_empty index.encrypted_attributes("User")
+  end
 end
