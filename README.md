@@ -23,6 +23,20 @@ encryption:
     - account_number
 ```
 
+To check that support staff act as another user only inside a recorded support session,
+add a `support_session` section naming the method that answers who is signed in, the
+support session method it must answer through, and the files that make up the normal
+sign-in flow:
+
+```yaml
+support_session:
+  sign_in_method: current_user
+  support_session_method: effective_person
+  sign_in_files:
+    - app/controllers/support_sign_ins_controller.rb
+    - app/controllers/users/sessions_controller.rb
+```
+
 Run the check from the root of the codebase:
 
 ```sh
@@ -42,6 +56,24 @@ each hub folder, `hubs/<name>/app/`.
 
 Each attribute that is not encrypted is a finding naming the class, the attribute, and
 the file and line where the class is defined.
+
+### The support session control
+
+The control runs only when the control file has a `support_session` section. It reads
+the committed Ruby files under `app/`, `hubs/`, `lib/` and `config/`, the committed
+`Gemfile.lock`, and the committed `config/routes.rb` and files under `config/routes/`.
+
+It passes when the sign-in method is defined once and its body calls the support session
+method. Each of these is a finding:
+
+- The sign-in method is not defined.
+- Its first definition does not call the support session method, naming the file and line.
+- Each later definition of it, naming the file and line.
+- A call to `sign_in`, `bypass_sign_in`, `start_support_session` or `impersonate_user` in a
+  file that is not a sign-in file, naming the call, the file and the line.
+- A locked `pretender`, `devise_masquerade` or `switch_user` gem, naming the gem.
+- A route whose line mentions impersonating or masquerading, naming the route, the file and
+  the line.
 
 ### The report
 
