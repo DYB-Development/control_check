@@ -61,4 +61,16 @@ class TestModelIndex < Minitest::Test
 
     assert_empty index.encrypted_attributes("User")
   end
+
+  def test_reads_models_in_hub_folders
+    index = ControlCheck::ModelIndex.new(
+      "hubs/billing/app/models/invoice.rb" => <<~RUBY
+        class Invoice < ApplicationRecord
+          encrypts :account_number
+        end
+      RUBY
+    )
+
+    assert_equal %w[account_number], index.encrypted_attributes("Invoice")
+  end
 end

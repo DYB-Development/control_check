@@ -5,7 +5,7 @@ require "prism"
 module ControlCheck
   class ModelIndex
     def self.model_path?(path)
-      path.start_with?("app/")
+      path.start_with?("app/") || path.match?(%r{\Ahubs/[^/]+/app/})
     end
 
     def initialize(sources)
