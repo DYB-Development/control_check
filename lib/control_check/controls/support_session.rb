@@ -3,6 +3,8 @@
 module ControlCheck
   module Controls
     class SupportSession
+      SIGN_IN_CALLS = %w[sign_in bypass_sign_in start_support_session impersonate_user].freeze
+
       def initialize(config, index:)
         @config = config
         @index = index
@@ -16,7 +18,15 @@ module ControlCheck
       private
 
       def findings
-        not_defined + not_answering_through + defined_again
+        not_defined + not_answering_through + defined_again + stray_sign_ins
+      end
+
+      def stray_sign_ins
+        sign_in_files = @config.fetch("sign_in_files", [])
+        @index.calls(SIGN_IN_CALLS).reject { |call| sign_in_files.include?(call.file) }.map do |call|
+          { "finding" => "signs in outside the sign-in files", "call" => call.name,
+            "file" => call.file, "line" => call.line }
+        end
       end
 
       def defined_again

@@ -43,4 +43,20 @@ class TestSupportSession < Minitest::Test
     expected = [{ "finding" => "is defined again", "method" => "current_user", "file" => "lib/legacy_auth.rb", "line" => 3 }]
     assert_equal expected, found
   end
+
+  def test_raises_a_finding_for_each_sign_in_or_switch_call_outside_the_sign_in_files
+    found = result(
+      SWITCH => SWITCH_SOURCE,
+      "app/controllers/support_sign_ins_controller.rb" => "class SupportSignInsController\n  def create\n    start_support_session(acted_as: member)\n  end\nend\n",
+      "app/controllers/admin/users_controller.rb" => "class Admin::UsersController\n  def act\n    impersonate_user(user)\n    bypass_sign_in(user)\n  end\nend\n"
+    )["findings"]
+
+    expected = [
+      { "finding" => "signs in outside the sign-in files", "call" => "impersonate_user",
+        "file" => "app/controllers/admin/users_controller.rb", "line" => 3 },
+      { "finding" => "signs in outside the sign-in files", "call" => "bypass_sign_in",
+        "file" => "app/controllers/admin/users_controller.rb", "line" => 4 }
+    ]
+    assert_equal expected, found
+  end
 end
