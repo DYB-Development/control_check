@@ -58,7 +58,8 @@ module ControlCheck
       end
 
       def not_answering_through
-        definitions.first(1).reject { |definition| definition.calls.include?(support_session_method) }.map do |definition|
+        unanswered = definitions.first(1).reject { |definition| definition.calls.include?(support_session_method) }
+        unanswered.map do |definition|
           { "finding" => "does not answer through the support session method",
             "method" => sign_in_method, "file" => definition.file, "line" => definition.line }
         end

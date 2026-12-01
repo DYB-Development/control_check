@@ -31,8 +31,8 @@ class TestCheck < Minitest::Test
           sign_in_files:
             - app/controllers/support_sign_ins_controller.rb
       YAML
-      "app/controllers/concerns/support_switch.rb" => "module SupportSwitch\n  def current_user\n    effective_person\n  end\nend\n",
-      "app/controllers/support_sign_ins_controller.rb" => "class SupportSignInsController\n  def create\n    start_support_session\n  end\nend\n",
+      "app/controllers/concerns/support_switch.rb" => "def current_user = effective_person\n",
+      "app/controllers/support_sign_ins_controller.rb" => "def create = start_support_session\n",
       "lib/backdoor.rb" => "module Backdoor\n  def enter = sign_in(user)\nend\n",
       "test/controllers/sessions_test.rb" => "sign_in(users(:one))\n",
       "Gemfile.lock" => "GEM\n  specs:\n    pretender (0.5.0)\n",
@@ -40,7 +40,8 @@ class TestCheck < Minitest::Test
     )
 
     expected = [
-      { "finding" => "signs in outside the sign-in files", "call" => "sign_in", "file" => "lib/backdoor.rb", "line" => 2 },
+      { "finding" => "signs in outside the sign-in files", "call" => "sign_in",
+        "file" => "lib/backdoor.rb", "line" => 2 },
       { "finding" => "acts as another user", "gem" => "pretender" },
       { "finding" => "leads to an action that impersonates", "route" => "post :impersonate",
         "file" => "config/routes.rb", "line" => 2 }

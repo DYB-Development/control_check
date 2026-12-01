@@ -40,19 +40,31 @@ class TestSupportSession < Minitest::Test
   end
 
   def test_raises_a_finding_naming_the_file_and_line_of_a_second_definition
-    found = result({ SWITCH => SWITCH_SOURCE,
-                    "lib/legacy_auth.rb" => "module LegacyAuth\n\n  def current_user\n    effective_person\n  end\nend\n" })["findings"]
+    legacy = "module LegacyAuth\n\n  def current_user\n    effective_person\n  end\nend\n"
+    found = result({ SWITCH => SWITCH_SOURCE, "lib/legacy_auth.rb" => legacy })["findings"]
 
-    expected = [{ "finding" => "is defined again", "method" => "current_user", "file" => "lib/legacy_auth.rb", "line" => 3 }]
+    expected = [{ "finding" => "is defined again", "method" => "current_user",
+                  "file" => "lib/legacy_auth.rb", "line" => 3 }]
     assert_equal expected, found
   end
 
   def test_raises_a_finding_for_each_sign_in_or_switch_call_outside_the_sign_in_files
-    found = result({
-      SWITCH => SWITCH_SOURCE,
-      "app/controllers/support_sign_ins_controller.rb" => "class SupportSignInsController\n  def create\n    start_support_session(acted_as: member)\n  end\nend\n",
-      "app/controllers/admin/users_controller.rb" => "class Admin::UsersController\n  def act\n    impersonate_user(user)\n    bypass_sign_in(user)\n  end\nend\n"
-    })["findings"]
+    found = result({ SWITCH => SWITCH_SOURCE,
+                     "app/controllers/support_sign_ins_controller.rb" => <<~RUBY,
+                       class SupportSignInsController
+                         def create
+                           start_support_session(acted_as: member)
+                         end
+                       end
+                     RUBY
+                     "app/controllers/admin/users_controller.rb" => <<~RUBY })["findings"]
+                       class Admin::UsersController
+                         def act
+                           impersonate_user(user)
+                           bypass_sign_in(user)
+                         end
+                       end
+                     RUBY
 
     expected = [
       { "finding" => "signs in outside the sign-in files", "call" => "impersonate_user",
@@ -70,9 +82,15 @@ class TestSupportSession < Minitest::Test
   end
 
   def test_raises_a_finding_naming_a_route_to_an_action_that_mentions_impersonating
-    routes = { "config/routes.rb" => "Rails.application.routes.draw do\n  get :settings\n  post \"users/:id/act\", to: \"users#impersonate\"\nend\n" }
+    routes = { "config/routes.rb" => <<~RUBY }
+      Rails.application.routes.draw do
+        get :settings
+        post "users/:id/act", to: "users#impersonate"
+      end
+    RUBY
 
-    expected = [{ "finding" => "leads to an action that impersonates", "route" => "post \"users/:id/act\", to: \"users#impersonate\"",
+    expected = [{ "finding" => "leads to an action that impersonates",
+                  "route" => 'post "users/:id/act", to: "users#impersonate"',
                   "file" => "config/routes.rb", "line" => 3 }]
     assert_equal expected, result(routes: routes)["findings"]
   end

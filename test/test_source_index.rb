@@ -33,13 +33,13 @@ class TestSourceIndex < Minitest::Test
 
   def test_names_the_file_and_line_of_each_call_to_the_named_methods
     index = ControlCheck::SourceIndex.new(
-      "app/controllers/sessions_controller.rb" => "class SessionsController\n  def create\n    sign_in(user)\n  end\nend\n",
+      "app/controllers/sessions_controller.rb" => "class SessionsController\n  def create = sign_in(user)\nend\n",
       "config/initializers/auth.rb" => "HOOK = ->(controller, user) { controller.sign_in(:user, user) }\nlog(user)\n"
     )
 
     calls = index.calls(%w[sign_in]).map { |call| [call.name, call.file, call.line] }
 
-    assert_equal [%w[sign_in app/controllers/sessions_controller.rb] + [3],
+    assert_equal [%w[sign_in app/controllers/sessions_controller.rb] + [2],
                   %w[sign_in config/initializers/auth.rb] + [1]], calls
   end
 end
