@@ -5,9 +5,11 @@ require "prism"
 module ControlCheck
   class SourceIndex
     Definition = Struct.new(:name, :file, :line, :calls)
+    Call = Struct.new(:name, :file, :line)
 
     def initialize(sources)
       @definitions = []
+      @calls = []
       sources.sort.each { |path, source| Prism.parse(source).value.accept(Collector.new(self, path)) }
     end
 
@@ -15,8 +17,16 @@ module ControlCheck
       @definitions.select { |definition| definition.name == name }
     end
 
+    def calls(names)
+      @calls.select { |call| names.include?(call.name) }
+    end
+
     def add_definition(definition)
       @definitions << definition
+    end
+
+    def add_call(call)
+      @calls << call
     end
 
     class Collector < Prism::Visitor
@@ -37,6 +47,7 @@ module ControlCheck
 
       def visit_call_node(node)
         @open.each { |definition| definition.calls << node.name.to_s }
+        @index.add_call(Call.new(node.name.to_s, @path, node.location.start_line))
         super
       end
     end
