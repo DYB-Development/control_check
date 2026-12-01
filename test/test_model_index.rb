@@ -15,4 +15,17 @@ class TestModelIndex < Minitest::Test
 
     assert_equal %w[phone ssn], index.encrypted_attributes("User").sort
   end
+
+  def test_names_the_file_and_line_where_a_class_is_defined
+    index = ControlCheck::ModelIndex.new(
+      "app/models/user.rb" => <<~RUBY
+        # frozen_string_literal: true
+
+        class User < ApplicationRecord
+        end
+      RUBY
+    )
+
+    assert_equal ["app/models/user.rb", 3], index.location("User")
+  end
 end

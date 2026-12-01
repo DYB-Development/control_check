@@ -6,7 +6,16 @@ module ControlCheck
   class ModelIndex
     def initialize(sources)
       @encrypted = Hash.new { |hash, name| hash[name] = [] }
-      sources.each_value { |source| Prism.parse(source).value.accept(Collector.new(self)) }
+      @locations = {}
+      sources.sort.each { |path, source| Prism.parse(source).value.accept(Collector.new(self, path)) }
+    end
+
+    def location(class_name)
+      @locations[class_name]
+    end
+
+    def add_location(class_name, path, line)
+      @locations[class_name] ||= [path, line]
     end
 
     def encrypted_attributes(class_name)
@@ -18,14 +27,16 @@ module ControlCheck
     end
 
     class Collector < Prism::Visitor
-      def initialize(index)
+      def initialize(index, path)
         super()
         @index = index
+        @path = path
         @nesting = []
       end
 
       def visit_class_node(node)
         @nesting.push(node.constant_path.full_name)
+        @index.add_location(@nesting.join("::"), @path, node.location.start_line)
         super
         @nesting.pop
       end
