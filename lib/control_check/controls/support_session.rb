@@ -16,7 +16,26 @@ module ControlCheck
       private
 
       def findings
-        []
+        not_answering_through
+      end
+
+      def not_answering_through
+        definitions.first(1).reject { |definition| definition.calls.include?(support_session_method) }.map do |definition|
+          { "finding" => "does not answer through the support session method",
+            "method" => sign_in_method, "file" => definition.file, "line" => definition.line }
+        end
+      end
+
+      def definitions
+        @index.definitions(sign_in_method)
+      end
+
+      def sign_in_method
+        @config.fetch("sign_in_method")
+      end
+
+      def support_session_method
+        @config.fetch("support_session_method")
       end
     end
   end

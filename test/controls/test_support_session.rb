@@ -21,4 +21,12 @@ class TestSupportSession < Minitest::Test
   def test_passes_when_the_sign_in_method_is_defined_once_and_answers_through_the_support_session
     assert result["passed"]
   end
+
+  def test_raises_a_finding_when_the_sign_in_method_does_not_answer_through_the_support_session
+    found = result(SWITCH => "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n")["findings"]
+
+    expected = [{ "finding" => "does not answer through the support session method",
+                  "method" => "current_user", "file" => SWITCH, "line" => 2 }]
+    assert_equal expected, found
+  end
 end
