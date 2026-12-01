@@ -22,4 +22,12 @@ class TestReport < Minitest::Test
 
     assert_equal expected, JSON.parse(report.to_json)
   end
+
+  def test_writes_every_key_in_sorted_order
+    controls = { "encryption" => { "passed" => true, "findings" => [{ "line" => 1, "class" => "User" }] } }
+
+    finding = JSON.parse(report(controls).to_json)["controls"]["encryption"]["findings"].first
+
+    assert_equal %w[class line], finding.keys
+  end
 end

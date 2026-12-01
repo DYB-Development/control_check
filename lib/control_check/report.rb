@@ -24,7 +24,17 @@ module ControlCheck
     end
 
     def to_json(*)
-      JSON.generate(to_h)
+      "#{JSON.pretty_generate(sorted(to_h))}\n"
+    end
+
+    private
+
+    def sorted(value)
+      case value
+      when Hash then value.sort.to_h { |key, inner| [key, sorted(inner)] }
+      when Array then value.map { |inner| sorted(inner) }
+      else value
+      end
     end
   end
 end
