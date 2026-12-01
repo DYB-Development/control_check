@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "json"
+require "digest"
+require "control_check/report"
+
+class TestReport < Minitest::Test
+  CONTROL_FILE = "encryption:\n  User:\n    - ssn\n"
+
+  def report(controls = { "encryption" => { "passed" => true } })
+    ControlCheck::Report.new(commit: "abc123", control_file: CONTROL_FILE, controls: controls)
+  end
+
+  def test_names_the_commit_checker_version_and_control_file_digest_and_no_time
+    expected = {
+      "checker_version" => ControlCheck::VERSION,
+      "commit" => "abc123",
+      "control_file" => { "path" => ".control_check.yml", "sha256" => Digest::SHA256.hexdigest(CONTROL_FILE) },
+      "controls" => { "encryption" => { "passed" => true } }
+    }
+
+    assert_equal expected, JSON.parse(report.to_json)
+  end
+
+  def test_writes_every_key_in_sorted_order
+    controls = { "encryption" => { "passed" => true, "findings" => [{ "line" => 1, "class" => "User" }] } }
+
+    finding = JSON.parse(report(controls).to_json)["controls"]["encryption"]["findings"].first
+
+    assert_equal %w[class line], finding.keys
+  end
+end

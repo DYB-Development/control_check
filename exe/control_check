@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "control_check/cli"
+
+exit ControlCheck::CLI.new(root: Dir.pwd, stdout: $stdout).run(ARGV)
