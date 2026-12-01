@@ -28,4 +28,25 @@ class TestModelIndex < Minitest::Test
 
     assert_equal ["app/models/user.rb", 3], index.location("User")
   end
+
+  def test_counts_attributes_encrypted_in_an_included_module
+    index = ControlCheck::ModelIndex.new(
+      "app/models/concerns/sensitive.rb" => <<~RUBY,
+        module Sensitive
+          extend ActiveSupport::Concern
+
+          included do
+            encrypts :ssn
+          end
+        end
+      RUBY
+      "app/models/user.rb" => <<~RUBY
+        class User < ApplicationRecord
+          include Sensitive
+        end
+      RUBY
+    )
+
+    assert_equal %w[ssn], index.encrypted_attributes("User")
+  end
 end
