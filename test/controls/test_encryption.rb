@@ -20,4 +20,11 @@ class TestEncryption < Minitest::Test
 
     assert_equal [{ "class" => "User", "attribute" => "ssn", "encrypted" => true }], result["attributes"]
   end
+
+  def test_raises_a_finding_for_an_attribute_left_unencrypted
+    result = ControlCheck::Controls::Encryption.new({ "User" => %w[ssn phone] }, index).result
+
+    expected = [{ "class" => "User", "attribute" => "phone", "file" => "app/models/user.rb", "line" => 1 }]
+    assert_equal expected, result["findings"]
+  end
 end

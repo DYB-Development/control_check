@@ -9,10 +9,17 @@ module ControlCheck
       end
 
       def result
-        { "attributes" => attributes }
+        { "attributes" => attributes, "findings" => findings }
       end
 
       private
+
+      def findings
+        attributes.reject { |attribute| attribute["encrypted"] }.map do |attribute|
+          file, line = @index.location(attribute["class"])
+          { "class" => attribute["class"], "attribute" => attribute["attribute"], "file" => file, "line" => line }
+        end
+      end
 
       def attributes
         @sensitive.flat_map do |class_name, names|
