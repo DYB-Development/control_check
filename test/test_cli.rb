@@ -43,4 +43,25 @@ class TestCLI < Minitest::Test
 
     assert_equal 1, status
   end
+
+  def test_writes_byte_identical_reports_on_two_runs_of_one_commit
+    root = codebase
+    _, first = run_check(root)
+    _, second = run_check(root)
+
+    assert_equal File.binread(File.join(first, "control_check_report.json")),
+                 File.binread(File.join(second, "control_check_report.json"))
+  end
+
+  def test_an_ignored_or_uncommitted_file_changes_nothing_in_the_report
+    root = codebase
+    _, before = run_check(root)
+    write_files(root, ".gitignore" => "app/models/ignored.rb\n",
+                      "app/models/ignored.rb" => "class User\n  encrypts :phone\nend\n",
+                      "app/models/user.rb" => "class User\n  encrypts :ssn, :phone\nend\n")
+    _, after = run_check(root)
+
+    assert_equal File.binread(File.join(before, "control_check_report.json")),
+                 File.binread(File.join(after, "control_check_report.json"))
+  end
 end
