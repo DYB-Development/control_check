@@ -81,4 +81,15 @@ class TestCLI < Minitest::Test
 
     assert_equal [64, "Usage: control_check check [--out DIR]\n"], [status, stderr.string]
   end
+
+  def test_prints_the_summary
+    root = codebase
+    stdout = StringIO.new
+    out = Dir.mktmpdir("control_check_out")
+    (@repos ||= []) << out
+
+    ControlCheck::CLI.new(root: root, stdout: stdout).run(["check", "--out", out])
+
+    assert_equal File.read(File.join(out, "control_check_summary.json")), stdout.string
+  end
 end

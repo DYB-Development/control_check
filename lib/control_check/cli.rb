@@ -44,7 +44,9 @@ module ControlCheck
     def write(out, report)
       FileUtils.mkdir_p(out)
       File.write(File.join(out, REPORT_FILE), report.to_json)
-      File.write(File.join(out, SUMMARY_FILE), Summary.new(report).to_json)
+      summary = Summary.new(report).to_json
+      File.write(File.join(out, SUMMARY_FILE), summary)
+      @stdout.write(summary)
     end
 
     def options(argv)
