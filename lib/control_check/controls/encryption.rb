@@ -9,7 +9,8 @@ module ControlCheck
       end
 
       def result
-        { "attributes" => attributes, "findings" => findings }
+        found = findings
+        { "passed" => found.empty?, "attributes" => attributes, "findings" => found }
       end
 
       private
