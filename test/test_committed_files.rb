@@ -19,4 +19,10 @@ class TestCommittedFiles < Minitest::Test
 
     assert_equal "class User; end\n", ControlCheck::CommittedFiles.new(dir).read("app/models/user.rb")
   end
+
+  def test_names_the_commit_it_reads
+    dir = build_repo("README.md" => "hello\n")
+
+    assert_equal git(dir, "rev-parse", "HEAD").strip, ControlCheck::CommittedFiles.new(dir).commit
+  end
 end

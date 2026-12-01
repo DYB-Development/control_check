@@ -9,6 +9,10 @@ module ControlCheck
       @root = root
     end
 
+    def commit
+      git("rev-parse", "HEAD").strip
+    end
+
     def paths
       git("ls-tree", "-r", "-z", "--name-only", "HEAD").split("\0")
     end
