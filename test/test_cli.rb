@@ -37,4 +37,10 @@ class TestCLI < Minitest::Test
     expected = ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_json
     assert_equal expected, File.read(File.join(out, "control_check_summary.json"))
   end
+
+  def test_exits_non_zero_when_a_control_has_a_finding
+    status, = run_check(codebase)
+
+    assert_equal 1, status
+  end
 end

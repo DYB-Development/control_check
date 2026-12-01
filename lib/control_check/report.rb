@@ -23,6 +23,10 @@ module ControlCheck
       }
     end
 
+    def passed?
+      @controls.values.all? { |result| result["passed"] }
+    end
+
     def to_json(*)
       "#{JSON.pretty_generate(sorted(to_h))}\n"
     end

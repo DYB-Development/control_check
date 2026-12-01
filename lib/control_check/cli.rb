@@ -21,7 +21,7 @@ module ControlCheck
       FileUtils.mkdir_p(out)
       File.write(File.join(out, REPORT_FILE), report.to_json)
       File.write(File.join(out, SUMMARY_FILE), Summary.new(report).to_json)
-      0
+      report.passed? ? 0 : 1
     end
 
     private
