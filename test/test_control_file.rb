@@ -9,4 +9,11 @@ class TestControlFile < Minitest::Test
 
     assert_includes error.message, "encryptoin"
   end
+
+  def test_stops_the_run_naming_a_key_inside_a_section_the_checker_does_not_know
+    source = "support_session:\n  sign_in_metod: current_user\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "support_session.sign_in_metod"
+  end
 end
