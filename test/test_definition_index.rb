@@ -21,4 +21,10 @@ class TestDefinitionIndex < Minitest::Test
 
     assert found.defined?("Integrations::DeleteOldCallsJob")
   end
+
+  def test_a_method_defined_on_self_is_defined_as_receiver_and_method
+    found = index("module AccessTrail\n  def self.prune\n  end\nend\n")
+
+    assert found.defined?("AccessTrail.prune")
+  end
 end

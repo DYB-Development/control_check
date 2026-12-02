@@ -28,6 +28,11 @@ module ControlCheck
         open(node) { super }
       end
 
+      def visit_def_node(node)
+        @names << "#{@nesting.join("::")}.#{node.name}" if node.receiver.is_a?(Prism::SelfNode)
+        super
+      end
+
       private
 
       def open(node)
