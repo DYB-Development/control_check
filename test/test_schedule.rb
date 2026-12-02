@@ -31,4 +31,10 @@ class TestSchedule < Minitest::Test
 
     assert schedule(source).scheduled?("Integrations::DeleteOldCallsJob")
   end
+
+  def test_a_job_class_named_only_outside_production_is_not_scheduled
+    source = "development:\n  delete_calls:\n    class: Integrations::DeleteOldCallsJob\n"
+
+    refute schedule(source).scheduled?("Integrations::DeleteOldCallsJob")
+  end
 end
