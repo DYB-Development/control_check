@@ -140,4 +140,13 @@ class TestCLI < Minitest::Test
     assert_equal [2, "The summary names commit #{commit}, and the checkout is not at it. " \
                      "Check out #{commit} and run verify again.\n"], [status, stderr]
   end
+
+  def test_verify_says_the_summary_file_is_missing_and_exits_two_when_none_is_there
+    root = codebase
+    path = File.join(root, "missing_summary.json")
+
+    status, _, stderr = run_verify(root, path)
+
+    assert_equal [2, "No summary file at #{path}.\n"], [status, stderr]
+  end
 end

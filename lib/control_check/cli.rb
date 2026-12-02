@@ -50,12 +50,18 @@ module ControlCheck
     end
 
     def verify(argv)
-      verify = Verify.new(@root, JSON.parse(File.read(argv.first)))
+      verify = Verify.new(@root, read_summary(argv.first))
       return matched if verify.matches?
 
       mismatched(verify.differing_controls)
     rescue Error => e
       refused(e)
+    end
+
+    def read_summary(path)
+      raise Error, "No summary file at #{path}." unless File.file?(path)
+
+      JSON.parse(File.read(path))
     end
 
     def matched
