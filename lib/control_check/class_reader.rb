@@ -5,7 +5,10 @@ require "prism"
 module ControlCheck
   class ClassReader < Prism::Visitor
     def self.read(sources)
-      sources.sort.each { |path, source| Prism.parse(source).value.accept(yield(path)) }
+      sources.sort.each do |path, source|
+        result = Prism.parse(source)
+        result.value.accept(yield(path)) if result.success?
+      end
     end
 
     def initialize
