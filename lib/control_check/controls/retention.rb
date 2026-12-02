@@ -17,9 +17,23 @@ module ControlCheck
       private
 
       def findings
-        records.reject { |record| @schedule.scheduled?(record["job"]) }.map do |record|
-          { "finding" => "has no scheduled deletion job", "record" => record["record"], "job" => record["job"] }
+        missing + unscheduled
+      end
+
+      def missing
+        records.reject { |record| @definitions.defined?(record["job"]) }.map do |record|
+          finding("has a deletion job that does not exist in the code", record)
         end
+      end
+
+      def unscheduled
+        records.reject { |record| @schedule.scheduled?(record["job"]) }.map do |record|
+          finding("has no scheduled deletion job", record)
+        end
+      end
+
+      def finding(text, record)
+        { "finding" => text, "record" => record["record"], "job" => record["job"] }
       end
 
       def records
