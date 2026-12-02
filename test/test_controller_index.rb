@@ -93,4 +93,12 @@ class TestControllerIndex < Minitest::Test
 
     assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
   end
+
+  def test_says_whether_a_call_appears_anywhere_in_the_code
+    found = ControlCheck::ControllerIndex.new(
+      "config/initializers/console.rb" => "Integrations::Hub.record_access(person: person)\n"
+    )
+
+    assert_equal [true, false], [found.called?(RECORDING_CALL), found.called?("AccessTrail.record!")]
+  end
 end

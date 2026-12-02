@@ -13,6 +13,7 @@ module ControlCheck
     def initialize(sources)
       @methods = Hash.new { |hash, name| hash[name] = {} }
       @callbacks = Hash.new { |hash, name| hash[name] = [] }
+      @calls = Set.new
       sources.sort.each { |_, source| Prism.parse(source).value.accept(Collector.new(self)) }
     end
 
@@ -20,12 +21,17 @@ module ControlCheck
       entry_points(controller, action).any? { |name| reaches?(@methods[controller], name, call, []) }
     end
 
+    def called?(call)
+      @calls.include?(call)
+    end
+
     def add_callback(controller, callback)
       @callbacks[controller] << callback
     end
 
     def add_call(controller, method, call)
-      (@methods[controller][method] ||= []) << call
+      @calls << call
+      (@methods[controller][method] ||= []) << call if method
     end
 
     private
@@ -69,7 +75,7 @@ module ControlCheck
       end
 
       def visit_call_node(node)
-        @index.add_call(current_name, @method, call_name(node)) if @method
+        @index.add_call(current_name, @method, call_name(node))
         add_callback(node) if node.receiver.nil? && node.name == :before_action && @method.nil?
         super
       end
