@@ -40,4 +40,11 @@ class TestVerify < Minitest::Test
 
     assert ControlCheck::Verify.new(root, summary_of(root)).matches?
   end
+
+  def test_says_the_digest_does_not_match_when_the_summary_names_another_report
+    root = codebase
+    summary = summary_of(root).merge("report_sha256" => "0" * 64)
+
+    refute ControlCheck::Verify.new(root, summary).matches?
+  end
 end

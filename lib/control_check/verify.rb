@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+require_relative "check"
 require_relative "committed_files"
 require_relative "error"
+require_relative "summary"
 require_relative "version"
 
 module ControlCheck
@@ -14,10 +16,14 @@ module ControlCheck
     def matches?
       refuse_another_commit
       refuse_another_version
-      true
+      rebuilt["report_sha256"] == @summary["report_sha256"]
     end
 
     private
+
+    def rebuilt
+      @rebuilt ||= Summary.new(Check.new(@root).report).to_h
+    end
 
     def refuse_another_commit
       commit = @summary["commit"]
