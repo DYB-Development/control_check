@@ -49,6 +49,22 @@ access_trail:
       - show
 ```
 
+To check that each record kept for a limited period has a scheduled job that deletes it,
+add a `retention` section naming each record, its retention period and the job that
+deletes it. The job is a job class, or a receiver and method as a recurring command calls
+it. A job that a gem defines names that gem under `gem`:
+
+```yaml
+retention:
+  Integrations::Call:
+    period: 90 days
+    job: Integrations::DeleteOldCallsJob
+  AccessTrail::Entry:
+    period: 1 year
+    job: AccessTrail.prune
+    gem: access_trail
+```
+
 To let a line holding a test or sample value pass the secrets control, add a `secrets`
 section naming the file and line of each one:
 
@@ -111,6 +127,26 @@ these is a finding:
 
 - A named action that makes no recording call, naming the controller and the action.
 - A recording call that appears nowhere in the code, naming the call.
+
+### The retention control
+
+The control runs only when the control file has a `retention` section. It reads the
+committed `config/recurring.yml`, the committed Ruby files under `app/`, `hubs/`, `lib/` and
+`config/`, and the committed `Gemfile.lock`.
+
+It checks that each record's deletion job exists in the code and is scheduled, and not what
+the job deletes. The report lists each record with its period and job, and says this under
+`checks`.
+
+A job is scheduled when a task in the `production` section of `config/recurring.yml` names
+it as its `class`, or when the task's `command` calls it. A command calls a job class when it
+calls any method on that class, such as `perform_later`, and calls `AccessTrail.prune` when it
+makes that call. A job exists when the code defines a class or module with its full name, or
+defines its method on self or in `class << self`, or when the record names a `gem` that is
+locked in `Gemfile.lock`. Each of these is a finding:
+
+- A record whose job does not exist in the code, naming the record and the job.
+- A record whose job is not scheduled, naming the record and the job.
 
 ### The secrets control
 
