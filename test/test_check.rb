@@ -55,6 +55,26 @@ class TestCheck < Minitest::Test
     assert_includes error.message, "retension"
   end
 
+  def test_reports_schema_columns_that_look_sensitive_and_the_control_file_names_neither_way
+    root = build_repo(
+      ".control_check.yml" => "encryption:\n  User:\n    - ssn\nnot_sensitive:\n  users:\n    - step_key\n",
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "db/schema.rb" => <<~RUBY
+        ActiveRecord::Schema[8.0].define(version: 2026_12_01_000000) do
+          create_table "users", force: :cascade do |t|
+            t.string "ssn"
+            t.string "step_key"
+            t.string "reset_password_token"
+          end
+        end
+      RUBY
+    )
+
+    expected = [{ "finding" => "looks sensitive and is named neither sensitive nor not sensitive", "table" => "users",
+                  "column" => "reset_password_token", "file" => "db/schema.rb", "line" => 5 }]
+    assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["encryption"]["findings"]
+  end
+
   def test_checks_the_sign_in_method_and_files_the_control_file_names
     root = build_repo(
       ".control_check.yml" => <<~YAML,

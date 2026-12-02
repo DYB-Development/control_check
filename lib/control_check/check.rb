@@ -35,7 +35,8 @@ module ControlCheck
     private
 
     def controls(declared)
-      encryption = Controls::Encryption.new(declared.fetch("encryption", {}), model_index, schema)
+      encryption = Controls::Encryption.new(declared.fetch("encryption", {}), model_index, schema,
+                                            not_sensitive: declared.fetch("not_sensitive", {}))
       results = { "encryption" => encryption.result }
       results["secrets"] = Controls::Secrets.new(declared["secrets"] || {}, read_all(@files.paths)).result
       results.merge(declared_controls(declared))

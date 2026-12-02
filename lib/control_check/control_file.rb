@@ -9,6 +9,7 @@ module ControlCheck
     ANY_NAME = "*"
     KEYS = {
       "encryption" => nil,
+      "not_sensitive" => nil,
       "secrets" => { "sample_values" => [{ "file" => nil, "line" => nil }] },
       "support_session" => { "sign_in_method" => nil, "support_session_method" => nil, "sign_in_files" => nil },
       "access_trail" => { "recording_call" => nil, "actions" => nil },
