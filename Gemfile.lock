@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    control_check (0.1.0)
+    control_check (0.2.0)
       prism (>= 1.0)
 
 GEM
