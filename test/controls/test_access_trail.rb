@@ -28,4 +28,14 @@ class TestAccessTrail < Minitest::Test
   def test_passes_when_each_named_action_makes_the_recording_call
     assert result["passed"]
   end
+
+  def test_raises_a_finding_naming_the_controller_and_each_named_action_that_makes_no_recording_call
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show edit] })
+
+    expected = [
+      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "index" },
+      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "edit" }
+    ]
+    assert_equal expected, result(config: config)["findings"]
+  end
 end

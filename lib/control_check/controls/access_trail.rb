@@ -16,7 +16,22 @@ module ControlCheck
       private
 
       def findings
-        []
+        actions.reject { |action| action["recorded"] }.map do |action|
+          { "finding" => "makes no recording call", "controller" => action["controller"], "action" => action["action"] }
+        end
+      end
+
+      def actions
+        @config.fetch("actions", {}).flat_map do |controller, names|
+          names.map do |name|
+            { "controller" => controller, "action" => name,
+              "recorded" => @index.records?(controller, name, recording_call) }
+          end
+        end
+      end
+
+      def recording_call
+        @config.fetch("recording_call")
       end
     end
   end
