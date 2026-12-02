@@ -62,6 +62,17 @@ class TestModelIndex < Minitest::Test
     assert_empty index.encrypted_attributes("User")
   end
 
+  def test_does_not_report_a_file_that_is_not_ruby_as_a_model
+    index = ControlCheck::ModelIndex.new(
+      "app/views/users/show.html.erb" => <<~ERB
+        class User
+        end
+      ERB
+    )
+
+    assert_nil index.location("User")
+  end
+
   def test_reads_models_in_hub_folders
     index = ControlCheck::ModelIndex.new(
       "hubs/billing/app/models/invoice.rb" => <<~RUBY

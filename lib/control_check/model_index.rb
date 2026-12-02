@@ -5,7 +5,7 @@ require_relative "class_reader"
 module ControlCheck
   class ModelIndex
     def self.model_path?(path)
-      path.start_with?("app/") || path.match?(%r{\Ahubs/[^/]+/app/})
+      path.end_with?(".rb") && (path.start_with?("app/") || path.match?(%r{\Ahubs/[^/]+/app/}))
     end
 
     def initialize(sources)

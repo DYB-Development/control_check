@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- The encryption control reads only Ruby files in the application folder, so views, stylesheets and JavaScript are never reported as models.
+- A Ruby file that does not parse is skipped, and the check still writes its report.
+
 ### Added
 - A `support_session` section in `.control_check.yml` names the sign-in method, the support session method it must answer through, and the sign-in files.
 - The support session control passes when the sign-in method is defined once and answers through the support session method.

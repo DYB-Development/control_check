@@ -22,6 +22,22 @@ class TestCheck < Minitest::Test
     ], attributes
   end
 
+  def test_writes_a_report_when_the_app_folder_holds_files_that_are_not_ruby_and_ruby_that_does_not_parse
+    root = build_repo(
+      ".control_check.yml" => "encryption:\n  User:\n    - ssn\n",
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "app/models/broken.rb" => "class Broken < ApplicationRecord\n  def\nend\n",
+      "app/models/half.rb" => "class\nend\n",
+      "app/views/users/show.html.erb" => "<div class=\"card\"><%= @user.name %></div>\n",
+      "app/assets/stylesheets/application.css" => ".card { display: block; }\n",
+      "app/javascript/controllers/card_controller.js" => "export default class extends Controller {}\n"
+    )
+
+    attributes = ControlCheck::Check.new(root).report.to_h["controls"]["encryption"]["attributes"]
+
+    assert_equal [{ "class" => "User", "attribute" => "ssn", "encrypted" => true }], attributes
+  end
+
   def test_checks_the_sign_in_method_and_files_the_control_file_names
     root = build_repo(
       ".control_check.yml" => <<~YAML,
