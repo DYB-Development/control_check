@@ -33,4 +33,14 @@ class TestSchema < Minitest::Test
 
     assert_equal "billing_line_items", schema.table_for("Billing::LineItem")
   end
+
+  def test_finds_the_table_of_a_class_inside_a_module_with_no_table_prefix_by_its_own_name
+    schema = ControlCheck::Schema.new(<<~RUBY)
+      create_table "invoices" do |t|
+        t.string "account_number"
+      end
+    RUBY
+
+    assert_equal "invoices", schema.table_for("Billing::Invoice")
+  end
 end

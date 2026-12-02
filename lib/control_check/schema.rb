@@ -24,7 +24,12 @@ module ControlCheck
 
     def table_for(class_name)
       words = class_name.split("::").map { |part| underscore(part) }
-      "#{words.join("_")}s"
+      candidates = ["#{words.join("_")}s", "#{words.last}s"]
+      candidates.find { |table| tables.include?(table) }
+    end
+
+    def tables
+      @all_columns.map(&:table).uniq
     end
 
     private
