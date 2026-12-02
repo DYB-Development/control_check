@@ -22,11 +22,11 @@ module ControlCheck
       end
 
       def visit_class_node(node)
-        open(node) { super }
+        define_namespace(node) { super }
       end
 
       def visit_module_node(node)
-        open(node) { super }
+        define_namespace(node) { super }
       end
 
       def visit_singleton_class_node(node)
@@ -43,7 +43,7 @@ module ControlCheck
 
       private
 
-      def open(node)
+      def define_namespace(node)
         @nesting.push(node.constant_path.full_name)
         @names << @nesting.join("::")
         yield
