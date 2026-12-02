@@ -42,7 +42,17 @@ module ControlCheck
 
       def named_columns
         sensitive = @sensitive.flat_map { |class_name, names| names.map { |name| [table(class_name), name] } }
-        sensitive + @not_sensitive.flat_map { |table, names| names.map { |name| [table, name] } }
+        sensitive + not_sensitive_columns
+      end
+
+      def not_sensitive_columns
+        @not_sensitive.flat_map do |table, names|
+          names.map do |name|
+            raise NotInCode, "attribute #{table}.#{name}" unless @schema.columns(table).include?(name)
+
+            [table, name]
+          end
+        end
       end
 
       def unnamed_column(column)

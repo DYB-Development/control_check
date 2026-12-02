@@ -89,4 +89,11 @@ class TestEncryption < Minitest::Test
 
     assert encryption.result["passed"]
   end
+
+  def test_stops_the_run_naming_a_column_named_not_sensitive_that_is_not_in_the_schema
+    encryption = ControlCheck::Controls::Encryption.new({}, index, schema, not_sensitive: { "users" => %w[stp_key] })
+    error = assert_raises(ControlCheck::Error) { encryption.result }
+
+    assert_includes error.message, "attribute users.stp_key"
+  end
 end
