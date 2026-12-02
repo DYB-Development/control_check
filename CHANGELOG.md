@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Changed
 - A control file that names a class, attribute, method, job or file that is not in the code stops the run with a message naming it, and the check exits with status 2.
 - An encryption class with no definition in the code, and an attribute that its class does not encrypt and its table in `db/schema.rb` does not hold, stop the run.
