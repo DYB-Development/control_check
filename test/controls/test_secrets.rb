@@ -107,4 +107,11 @@ class TestSecrets < Minitest::Test
 
     refute_includes found.to_s, secret[4, 6]
   end
+
+  def test_stops_the_run_naming_a_sample_value_file_that_is_not_committed
+    config = { "sample_values" => [{ "file" => "test/fixtures/stripe.yml", "line" => 2 }] }
+    error = assert_raises(ControlCheck::Error) { result({ "config/storage.yml" => "local: {}\n" }, config) }
+
+    assert_includes error.message, "file test/fixtures/stripe.yml"
+  end
 end

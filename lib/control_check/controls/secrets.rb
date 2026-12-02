@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error"
+
 module ControlCheck
   module Controls
     class Secrets
@@ -31,9 +33,15 @@ module ControlCheck
       private
 
       def findings
+        refuse_missing_sample_files
         sorted = @sources.reject { |path, _| path.match?(ENCRYPTED_CREDENTIALS) }.sort
         sorted.filter_map { |path, _| secrets_file(path) } +
           sorted.flat_map { |path, source| shaped_values(path, source) }
+      end
+
+      def refuse_missing_sample_files
+        missing = @config.fetch("sample_values", []).map { |sample| sample["file"] }.uniq - @sources.keys
+        raise Error, ".control_check.yml names file #{missing.first}, which is not in the code." if missing.any?
       end
 
       def sample_value?(path, line)
