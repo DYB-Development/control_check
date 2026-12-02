@@ -98,4 +98,11 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "holds a secret", "kind" => "private key", "file" => "vendor/blob.dat", "line" => 2 }],
                  found
   end
+
+  def test_a_finding_holds_no_part_of_the_secret_value
+    secret = "#{"ghp_"}Zq7#{"Wm4" * 12}"
+    found = result({ "bin/release" => "GITHUB_TOKEN=#{secret}\n" })["findings"]
+
+    refute_includes found.to_s, secret[4, 6]
+  end
 end
