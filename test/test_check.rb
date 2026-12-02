@@ -68,4 +68,32 @@ class TestCheck < Minitest::Test
     ]
     assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["secrets"]["findings"]
   end
+
+  def test_checks_the_recording_call_and_actions_the_control_file_names
+    root = build_repo(
+      ".control_check.yml" => <<~YAML,
+        access_trail:
+          recording_call: Integrations::Hub.record_access
+          actions:
+            Integrations::CallsController:
+              - show
+              - index
+      YAML
+      "hubs/integrations/app/controllers/integrations/calls_controller.rb" => <<~RUBY
+        class Integrations::CallsController < Integrations::BaseController
+          def index; end
+
+          def show = Integrations::Hub.record_access(person: current_user)
+        end
+      RUBY
+    )
+
+    expected = [{ "finding" => "makes no recording call", "controller" => "Integrations::CallsController",
+                  "action" => "index" }]
+    assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["access_trail"]["findings"]
+  end
+
+  def test_leaves_out_the_access_trail_control_when_the_control_file_does_not_name_it
+    refute_includes ControlCheck::Check.new(codebase).report.to_h["controls"].keys, "access_trail"
+  end
 end

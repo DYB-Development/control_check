@@ -37,6 +37,18 @@ support_session:
     - app/controllers/users/sessions_controller.rb
 ```
 
+To check that each action opening a sensitive record writes an access trail entry, add an
+`access_trail` section naming the call that records access, as it is written in the code,
+and each such action under its controller:
+
+```yaml
+access_trail:
+  recording_call: Integrations::Hub.record_access
+  actions:
+    Integrations::CallsController:
+      - show
+```
+
 To let a line holding a test or sample value pass the secrets control, add a `secrets`
 section naming the file and line of each one:
 
@@ -84,6 +96,21 @@ method. Each of these is a finding:
 - A locked `pretender`, `devise_masquerade` or `switch_user` gem, naming the gem.
 - A route whose line mentions impersonating or masquerading, naming the route, the file and
   the line.
+
+### The access trail control
+
+The control runs only when the control file has an `access_trail` section. It reads the
+committed Ruby files under `app/`, `hubs/`, `lib/` and `config/`.
+
+For each action the control file names, the report says whether it records access. An
+action records access when its own body makes the recording call, when a method of the same
+controller that it calls makes it, or when a `before_action` in the controller that runs for
+the action makes it, following the callback's `only` and `except`. The recording call is
+matched by its receiver and method name exactly as the control file writes them. Each of
+these is a finding:
+
+- A named action that makes no recording call, naming the controller and the action.
+- A recording call that appears nowhere in the code, naming the call.
 
 ### The secrets control
 
