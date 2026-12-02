@@ -154,12 +154,11 @@ class TestCheck < Minitest::Test
       YAML
       "hubs/integrations/app/jobs/integrations/delete_old_calls_job.rb" =>
         "class Integrations::DeleteOldCallsJob < ApplicationJob\nend\n",
+      "app/jobs/console/delete_old_drafts_job.rb" => "class Console::DeleteOldDraftsJob < ApplicationJob\nend\n",
       "Gemfile.lock" => "GEM\n  specs:\n    access_trail (1.0.0)\n"
     )
 
     expected = [
-      { "finding" => "has a deletion job that does not exist in the code", "record" => "Console::Draft",
-        "job" => "Console::DeleteOldDraftsJob" },
       { "finding" => "has no scheduled deletion job", "record" => "Console::Draft", "job" => "Console::DeleteOldDraftsJob" }
     ]
     assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["retention"]["findings"]
