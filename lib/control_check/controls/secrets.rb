@@ -5,7 +5,8 @@ module ControlCheck
     class Secrets
       SHAPES = {
         "private key" => /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/,
-        "AWS access key" => /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/
+        "AWS access key" => /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/,
+        "GitHub token" => /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})/
       }.freeze
 
       def initialize(config, sources)

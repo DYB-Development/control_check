@@ -23,4 +23,10 @@ class TestSecrets < Minitest::Test
     expected = [{ "finding" => "holds a secret", "kind" => "AWS access key", "file" => "config/storage.yml", "line" => 2 }]
     assert_equal expected, found
   end
+
+  def test_raises_a_finding_for_a_github_token
+    found = result({ "bin/release" => "export GITHUB_TOKEN=#{"ghp_"}#{"a1" * 18}\n" })["findings"]
+
+    assert_equal [{ "finding" => "holds a secret", "kind" => "GitHub token", "file" => "bin/release", "line" => 1 }], found
+  end
 end
