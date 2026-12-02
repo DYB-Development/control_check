@@ -8,7 +8,7 @@ module ControlCheck
     PATH = "config/recurring.yml"
 
     def initialize(source)
-      tasks = YAML.safe_load(source, aliases: true).fetch("production", {}).values
+      tasks = ((YAML.safe_load(source, aliases: true) || {})["production"] || {}).values
       @names = tasks.flat_map { |task| [task["class"], *command_calls(task["command"])] }.compact
     end
 

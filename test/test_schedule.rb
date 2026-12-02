@@ -37,4 +37,8 @@ class TestSchedule < Minitest::Test
 
     refute schedule(source).scheduled?("Integrations::DeleteOldCallsJob")
   end
+
+  def test_an_empty_recurring_schedule_schedules_nothing
+    refute schedule("").scheduled?("Integrations::DeleteOldCallsJob")
+  end
 end
