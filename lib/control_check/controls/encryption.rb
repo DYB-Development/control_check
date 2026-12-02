@@ -8,10 +8,11 @@ module ControlCheck
     class Encryption
       SENSITIVE_LOOKING = /token|secret|password|credential|key/i
 
-      def initialize(sensitive, index, schema)
+      def initialize(sensitive, index, schema, not_sensitive: {})
         @sensitive = sensitive
         @index = index
         @schema = schema
+        @not_sensitive = not_sensitive
       end
 
       def result
@@ -33,10 +34,15 @@ module ControlCheck
       end
 
       def unnamed_columns
-        named = @sensitive.flat_map { |class_name, names| names.map { |name| [table(class_name), name] } }
+        named = named_columns
         @schema.all_columns.select { |column| column.name.match?(SENSITIVE_LOOKING) }
                .reject { |column| named.include?([column.table, column.name]) }
                .map { |column| unnamed_column(column) }
+      end
+
+      def named_columns
+        sensitive = @sensitive.flat_map { |class_name, names| names.map { |name| [table(class_name), name] } }
+        sensitive + @not_sensitive.flat_map { |table, names| names.map { |name| [table, name] } }
       end
 
       def unnamed_column(column)

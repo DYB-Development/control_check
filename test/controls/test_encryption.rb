@@ -81,4 +81,12 @@ class TestEncryption < Minitest::Test
 
     assert ControlCheck::Controls::Encryption.new({ "User" => %w[api_key] }, index, schema).result["passed"]
   end
+
+  def test_raises_no_finding_for_a_column_that_looks_sensitive_and_the_control_file_names_not_sensitive
+    schema = ControlCheck::Schema.new("create_table \"users\" do |t|\n  t.string \"step_key\"\nend\n")
+    encryption = ControlCheck::Controls::Encryption.new({}, index, schema,
+                                                        not_sensitive: { "users" => %w[step_key] })
+
+    assert encryption.result["passed"]
+  end
 end
