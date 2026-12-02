@@ -4,16 +4,19 @@ require "yaml"
 require_relative "committed_files"
 require_relative "model_index"
 require_relative "source_index"
+require_relative "controller_index"
 require_relative "lockfile"
 require_relative "routes"
 require_relative "report"
 require_relative "controls/encryption"
 require_relative "controls/support_session"
 require_relative "controls/secrets"
+require_relative "controls/access_trail"
 
 module ControlCheck
   class Check
     SOURCE_FOLDERS = %w[app/ hubs/ lib/ config/].freeze
+    DECLARED_CONTROLS = %w[support_session access_trail].freeze
 
     def initialize(root)
       @files = CommittedFiles.new(root)
@@ -28,9 +31,12 @@ module ControlCheck
 
     def controls(declared)
       results = { "encryption" => Controls::Encryption.new(declared.fetch("encryption", {}), model_index).result }
-      results["support_session"] = support_session(declared["support_session"]) if declared.key?("support_session")
       results["secrets"] = Controls::Secrets.new(declared["secrets"] || {}, read_all(@files.paths)).result
-      results
+      results.merge(declared_controls(declared))
+    end
+
+    def declared_controls(declared)
+      DECLARED_CONTROLS.select { |name| declared.key?(name) }.to_h { |name| [name, send(name, declared[name])] }
     end
 
     def read_control_file
@@ -49,9 +55,16 @@ module ControlCheck
       Controls::SupportSession.new(config, index: source_index, locked_gems: locked_gems, routes: routes).result
     end
 
+    def access_trail(config)
+      Controls::AccessTrail.new(config, ControllerIndex.new(sources)).result
+    end
+
     def source_index
-      paths = @files.paths.select { |path| path.end_with?(".rb") && path.start_with?(*SOURCE_FOLDERS) }
-      SourceIndex.new(read_all(paths))
+      SourceIndex.new(sources)
+    end
+
+    def sources
+      @sources ||= read_all(@files.paths.select { |path| path.end_with?(".rb") && path.start_with?(*SOURCE_FOLDERS) })
     end
 
     def locked_gems
