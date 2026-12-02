@@ -47,4 +47,12 @@ class TestVerify < Minitest::Test
 
     refute ControlCheck::Verify.new(root, summary).matches?
   end
+
+  def test_names_each_control_whose_result_differs_from_the_summary
+    root = codebase
+    controls = summary_of(root)["controls"].merge("encryption" => "failed", "retention" => "passed")
+    summary = summary_of(root).merge("controls" => controls)
+
+    assert_equal %w[encryption retention], ControlCheck::Verify.new(root, summary).differing_controls
+  end
 end

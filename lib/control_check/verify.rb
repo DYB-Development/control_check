@@ -14,15 +14,23 @@ module ControlCheck
     end
 
     def matches?
-      refuse_another_commit
-      refuse_another_version
       rebuilt["report_sha256"] == @summary["report_sha256"]
+    end
+
+    def differing_controls
+      published = @summary.fetch("controls", {})
+      names = (rebuilt["controls"].keys | published.keys).sort
+      names.reject { |name| rebuilt["controls"][name] == published[name] }
     end
 
     private
 
     def rebuilt
-      @rebuilt ||= Summary.new(Check.new(@root).report).to_h
+      @rebuilt ||= begin
+        refuse_another_commit
+        refuse_another_version
+        Summary.new(Check.new(@root).report).to_h
+      end
     end
 
     def refuse_another_commit
