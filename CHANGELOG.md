@@ -9,6 +9,12 @@
 - A call that signs a person in or switches to another user outside the sign-in files is a finding naming the call, file and line.
 - A locked gem for acting as another user, such as pretender, is a finding naming the gem.
 - A route that mentions impersonating is a finding naming the route, file and line.
+- The secrets control runs on every check and reads every file committed at `HEAD`.
+- A line holding a value shaped like a private key, an AWS access key, a GitHub token, a Stripe secret or restricted key, a Slack token or a Google API key is a finding naming the kind, file and line.
+- A committed Rails master key, Rails credentials key or environment file is a finding naming the kind and file.
+- A secrets finding never holds any part of the secret's value.
+- A `secrets` section in `.control_check.yml` lists `sample_values` by file and line, and those lines are not findings.
+- Encrypted Rails credentials files and example environment files are not findings.
 
 ## [0.1.0] - 2026-12-01
 

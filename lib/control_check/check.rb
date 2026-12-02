@@ -9,6 +9,7 @@ require_relative "routes"
 require_relative "report"
 require_relative "controls/encryption"
 require_relative "controls/support_session"
+require_relative "controls/secrets"
 
 module ControlCheck
   class Check
@@ -28,6 +29,7 @@ module ControlCheck
     def controls(declared)
       results = { "encryption" => Controls::Encryption.new(declared.fetch("encryption", {}), model_index).result }
       results["support_session"] = support_session(declared["support_session"]) if declared.key?("support_session")
+      results["secrets"] = Controls::Secrets.new(declared["secrets"] || {}, read_all(@files.paths)).result
       results
     end
 
@@ -63,7 +65,7 @@ module ControlCheck
     end
 
     def read_all(paths)
-      paths.to_h { |path| [path, @files.read(path)] }
+      @files.read_all(paths)
     end
   end
 end

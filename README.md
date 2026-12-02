@@ -37,6 +37,16 @@ support_session:
     - app/controllers/users/sessions_controller.rb
 ```
 
+To let a line holding a test or sample value pass the secrets control, add a `secrets`
+section naming the file and line of each one:
+
+```yaml
+secrets:
+  sample_values:
+    - file: test/fixtures/stripe.yml
+      line: 2
+```
+
 Run the check from the root of the codebase:
 
 ```sh
@@ -74,6 +84,23 @@ method. Each of these is a finding:
 - A locked `pretender`, `devise_masquerade` or `switch_user` gem, naming the gem.
 - A route whose line mentions impersonating or masquerading, naming the route, the file and
   the line.
+
+### The secrets control
+
+The control runs on every check. It reads every file committed at `HEAD` and passes when
+none of them holds a secret. Each of these is a finding:
+
+- A line holding a value shaped like a private key, an AWS access key, a GitHub token, a
+  Stripe secret or restricted key, a Slack token or a Google API key, naming the kind of
+  secret, the file and the line.
+- A committed `config/master.key`, a key under `config/credentials/`, or an environment
+  file such as `.env` or `.env.production`, naming the kind of file and the file.
+
+A finding never holds any part of the secret's value. A line the control file names under
+`sample_values` is not a finding. Encrypted credentials files, `config/credentials.yml.enc`
+and the `.yml.enc` files under `config/credentials/`, are not read, and an environment file
+ending in `.example`, `.sample` or `.template` is not a finding. Secrets in commits before
+`HEAD` are not checked.
 
 ### The report
 
