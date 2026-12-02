@@ -16,6 +16,16 @@ module ControlCheck
       private
 
       def findings
+        call_missing + unrecorded_actions
+      end
+
+      def call_missing
+        return [] if @index.called?(recording_call)
+
+        [{ "finding" => "appears nowhere in the code", "call" => recording_call }]
+      end
+
+      def unrecorded_actions
         actions.reject { |action| action["recorded"] }.map do |action|
           { "finding" => "makes no recording call", "controller" => action["controller"], "action" => action["action"] }
         end

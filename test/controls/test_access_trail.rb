@@ -38,4 +38,11 @@ class TestAccessTrail < Minitest::Test
     ]
     assert_equal expected, result(config: config)["findings"]
   end
+
+  def test_raises_a_finding_when_the_recording_call_appears_nowhere_in_the_code
+    config = CONFIG.merge("recording_call" => "AccessTrail.record!", "actions" => {})
+
+    assert_equal [{ "finding" => "appears nowhere in the code", "call" => "AccessTrail.record!" }],
+                 result(config: config)["findings"]
+  end
 end
