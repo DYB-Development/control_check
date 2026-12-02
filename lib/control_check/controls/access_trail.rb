@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error"
+
 module ControlCheck
   module Controls
     class AccessTrail
@@ -33,6 +35,7 @@ module ControlCheck
 
       def actions
         @config.fetch("actions", {}).flat_map do |controller, names|
+          refuse_missing("class #{controller}") unless @index.controller?(controller)
           names.map do |name|
             { "controller" => controller, "action" => name,
               "recorded" => @index.records?(controller, name, recording_call) }
@@ -42,6 +45,10 @@ module ControlCheck
 
       def recording_call
         @config.fetch("recording_call")
+      end
+
+      def refuse_missing(name)
+        raise Error, ".control_check.yml names #{name}, which is not in the code."
       end
     end
   end

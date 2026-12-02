@@ -55,4 +55,11 @@ class TestAccessTrail < Minitest::Test
     ]
     assert_equal expected, result(config: config)["actions"]
   end
+
+  def test_stops_the_run_naming_a_controller_that_is_not_in_the_code
+    config = CONFIG.merge("actions" => { "Integrations::VisitsController" => %w[show] })
+    error = assert_raises(ControlCheck::Error) { result(config: config) }
+
+    assert_includes error.message, "class Integrations::VisitsController"
+  end
 end
