@@ -25,4 +25,10 @@ class TestSchedule < Minitest::Test
   def test_a_method_called_by_a_recurring_command_is_scheduled
     assert schedule.scheduled?("AccessTrail.prune")
   end
+
+  def test_a_job_class_a_recurring_command_enqueues_is_scheduled
+    source = "production:\n  delete_calls:\n    command: \"Integrations::DeleteOldCallsJob.perform_later(1)\"\n"
+
+    assert schedule(source).scheduled?("Integrations::DeleteOldCallsJob")
+  end
 end

@@ -36,7 +36,7 @@ module ControlCheck
 
       def visit_call_node(node)
         receiver = node.receiver
-        @names << "#{receiver.full_name}.#{node.name}" if constant?(receiver)
+        @names.push(receiver.full_name, "#{receiver.full_name}.#{node.name}") if constant?(receiver)
         super
       end
 
