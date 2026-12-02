@@ -13,7 +13,8 @@ module ControlCheck
       }.freeze
       SECRETS_FILES = {
         "Rails master key" => %r{(?:\A|/)config/master\.key\z},
-        "Rails credentials key" => %r{(?:\A|/)config/credentials/[^/]+\.key\z}
+        "Rails credentials key" => %r{(?:\A|/)config/credentials/[^/]+\.key\z},
+        "environment file" => %r{(?:\A|/)\.env(?:\.[^/]+)?\z}
       }.freeze
 
       def initialize(config, sources)

@@ -64,4 +64,11 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "is a committed secrets file", "kind" => "Rails credentials key",
                     "file" => "config/credentials/production.key" }], found
   end
+
+  def test_raises_a_finding_for_a_committed_environment_file
+    found = result({ ".env.production" => "DATABASE_PASSWORD=hunter2\n" })["findings"]
+
+    assert_equal [{ "finding" => "is a committed secrets file", "kind" => "environment file",
+                    "file" => ".env.production" }], found
+  end
 end
