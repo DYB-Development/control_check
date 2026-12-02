@@ -2,14 +2,16 @@
 
 require "optparse"
 require "fileutils"
+require "json"
 require_relative "check"
 require_relative "summary"
+require_relative "verify"
 
 module ControlCheck
   class CLI
     REPORT_FILE = "control_check_report.json"
     SUMMARY_FILE = "control_check_summary.json"
-    USAGE = "Usage: control_check check [--out DIR]"
+    USAGE = "Usage: control_check check [--out DIR]\n       control_check verify SUMMARY_FILE"
 
     def initialize(root:, stdout:, stderr: $stderr)
       @root = root
@@ -19,9 +21,11 @@ module ControlCheck
 
     def run(argv)
       command, *rest = argv
-      return usage unless command == "check"
-
-      check(rest)
+      case command
+      when "check" then check(rest)
+      when "verify" then verify(rest)
+      else usage
+      end
     end
 
     private
@@ -39,6 +43,13 @@ module ControlCheck
     rescue Error => e
       @stderr.puts(e.message)
       2
+    end
+
+    def verify(argv)
+      summary = JSON.parse(File.read(argv.first))
+      Verify.new(@root, summary).matches?
+      @stdout.puts("The rebuilt report's digest matches the summary's digest.")
+      0
     end
 
     def write(out, report)

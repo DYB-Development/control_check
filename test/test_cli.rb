@@ -78,9 +78,10 @@ class TestCLI < Minitest::Test
   def test_refuses_a_command_it_does_not_know
     stderr = StringIO.new
 
-    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["verify"])
+    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["audit"])
 
-    assert_equal [64, "Usage: control_check check [--out DIR]\n"], [status, stderr.string]
+    usage = "Usage: control_check check [--out DIR]\n       control_check verify SUMMARY_FILE\n"
+    assert_equal [64, usage], [status, stderr.string]
   end
 
   def test_prints_the_summary
@@ -92,5 +93,21 @@ class TestCLI < Minitest::Test
     ControlCheck::CLI.new(root: root, stdout: stdout).run(["check", "--out", out])
 
     assert_equal File.read(File.join(out, "control_check_summary.json")), stdout.string
+  end
+
+  def run_verify(root, summary_path)
+    stdout = StringIO.new
+    stderr = StringIO.new
+    status = ControlCheck::CLI.new(root: root, stdout: stdout, stderr: stderr).run(["verify", summary_path])
+    [status, stdout.string, stderr.string]
+  end
+
+  def test_verify_says_the_digest_matches_and_exits_zero
+    root = codebase
+    _, out = run_check(root)
+
+    status, stdout, = run_verify(root, File.join(out, "control_check_summary.json"))
+
+    assert_equal [0, "The rebuilt report's digest matches the summary's digest.\n"], [status, stdout]
   end
 end
