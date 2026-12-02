@@ -50,6 +50,22 @@ class TestCheck < Minitest::Test
   end
 
   def test_leaves_out_the_support_session_control_when_the_control_file_does_not_name_it
-    assert_equal %w[encryption], ControlCheck::Check.new(codebase).report.to_h["controls"].keys
+    refute_includes ControlCheck::Check.new(codebase).report.to_h["controls"].keys, "support_session"
+  end
+
+  def test_reports_secrets_in_committed_files_and_passes_the_sample_values_the_control_file_names
+    key = "#{"AKIA"}#{"Q" * 16}"
+    root = build_repo(
+      ".control_check.yml" => "secrets:\n  sample_values:\n    - file: test/fixtures/aws.yml\n      line: 1\n",
+      "test/fixtures/aws.yml" => "key: #{key}\n",
+      "config/storage.yml" => "amazon:\n  key: #{key}\n",
+      "config/master.key" => "#{"0f" * 16}\n"
+    )
+
+    expected = [
+      { "finding" => "is a committed secrets file", "kind" => "Rails master key", "file" => "config/master.key" },
+      { "finding" => "holds a secret", "kind" => "AWS access key", "file" => "config/storage.yml", "line" => 2 }
+    ]
+    assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["secrets"]["findings"]
   end
 end
