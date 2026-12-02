@@ -17,7 +17,7 @@ module ControlCheck
     end
 
     def records?(controller, action, call)
-      entry_points(controller, action).any? { |name| @methods[controller].fetch(name, []).include?(call) }
+      entry_points(controller, action).any? { |name| reaches?(@methods[controller], name, call, []) }
     end
 
     def add_callback(controller, callback)
@@ -29,6 +29,13 @@ module ControlCheck
     end
 
     private
+
+    def reaches?(methods, name, call, seen)
+      return false if seen.include?(name)
+
+      calls = methods.fetch(name, [])
+      calls.include?(call) || calls.any? { |inner| reaches?(methods, inner, call, seen + [name]) }
+    end
 
     def entry_points(controller, action)
       @callbacks[controller].select { |callback| callback.runs_for?(action) }.flat_map(&:names) + [action]

@@ -56,4 +56,27 @@ class TestControllerIndex < Minitest::Test
 
     refute found.records?("Integrations::CallsController", "show", RECORDING_CALL)
   end
+
+  def test_an_action_records_access_through_a_method_of_its_controller_that_it_calls
+    found = index(<<~RUBY)
+      class Integrations::CallsController < Integrations::BaseController
+        def show
+          @call = find_call
+          record_view
+        end
+
+        private
+
+        def record_view
+          log_view
+        end
+
+        def log_view
+          Integrations::Hub.record_access(person: current_user)
+        end
+      end
+    RUBY
+
+    assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
+  end
 end
