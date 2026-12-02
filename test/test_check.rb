@@ -92,4 +92,8 @@ class TestCheck < Minitest::Test
                   "action" => "index" }]
     assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["access_trail"]["findings"]
   end
+
+  def test_leaves_out_the_access_trail_control_when_the_control_file_does_not_name_it
+    refute_includes ControlCheck::Check.new(codebase).report.to_h["controls"].keys, "access_trail"
+  end
 end
