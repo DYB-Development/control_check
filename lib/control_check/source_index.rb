@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "prism"
+require_relative "class_reader"
 
 module ControlCheck
   class SourceIndex
@@ -10,7 +10,7 @@ module ControlCheck
     def initialize(sources)
       @definitions = []
       @calls = []
-      sources.sort.each { |path, source| Prism.parse(source).value.accept(Collector.new(self, path)) }
+      ClassReader.read(sources) { |path| Collector.new(self, path) }
     end
 
     def definitions(name)
@@ -29,26 +29,29 @@ module ControlCheck
       @calls << call
     end
 
-    class Collector < Prism::Visitor
+    class Collector < ClassReader
       def initialize(index, path)
         super()
         @index = index
         @path = path
-        @open = []
+        @definitions = {}.compare_by_identity
       end
 
-      def visit_def_node(node)
+      private
+
+      def within_namespace(_node, **)
+        yield
+      end
+
+      def read_method(node)
         definition = Definition.new(node.name.to_s, @path, node.location.start_line, [])
         @index.add_definition(definition)
-        @open.push(definition)
-        super
-        @open.pop
+        @definitions[node] = definition
       end
 
-      def visit_call_node(node)
-        @open.each { |definition| definition.calls << node.name.to_s }
+      def read_call(node)
+        open_methods.each { |method| @definitions[method].calls << node.name.to_s }
         @index.add_call(Call.new(node.name.to_s, @path, node.location.start_line))
-        super
       end
     end
   end
