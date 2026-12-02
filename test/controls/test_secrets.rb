@@ -82,4 +82,13 @@ class TestSecrets < Minitest::Test
     assert result({ "config/credentials.yml.enc" => ciphertext,
                     "config/credentials/production.yml.enc" => ciphertext })["passed"]
   end
+
+  def test_passes_a_line_the_control_file_names_as_a_sample_value
+    fixture = "stripe:\n  secret_key: #{"sk_"}test_#{"x9" * 12}\n  other_key: #{"sk_"}test_#{"y8" * 12}\n"
+    config = { "sample_values" => [{ "file" => "test/fixtures/stripe.yml", "line" => 2 }] }
+
+    expected = [{ "finding" => "holds a secret", "kind" => "Stripe secret key", "file" => "test/fixtures/stripe.yml",
+                  "line" => 3 }]
+    assert_equal expected, result({ "test/fixtures/stripe.yml" => fixture }, config)["findings"]
+  end
 end

@@ -35,6 +35,10 @@ module ControlCheck
         sorted.filter_map { |path, _| secrets_file(path) } + sorted.flat_map { |path, source| shaped_values(path, source) }
       end
 
+      def sample_value?(path, line)
+        @config.fetch("sample_values", []).any? { |sample| sample["file"] == path && sample["line"] == line }
+      end
+
       def secrets_file(path)
         kind, = SECRETS_FILES.find { |_, pattern| path.match?(pattern) }
         kind && { "finding" => "is a committed secrets file", "kind" => kind, "file" => path }
@@ -42,6 +46,8 @@ module ControlCheck
 
       def shaped_values(path, source)
         source.each_line.with_index(1).flat_map do |text, line|
+          next [] if sample_value?(path, line)
+
           SHAPES.select { |_, shape| text.match?(shape) }.map do |kind, _|
             { "finding" => "holds a secret", "kind" => kind, "file" => path, "line" => line }
           end
