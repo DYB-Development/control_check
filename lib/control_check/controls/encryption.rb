@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error"
+
 module ControlCheck
   module Controls
     class Encryption
@@ -24,11 +26,18 @@ module ControlCheck
 
       def attributes
         @sensitive.flat_map do |class_name, names|
+          refuse_missing(class_name)
           names.map do |name|
             { "class" => class_name, "attribute" => name,
               "encrypted" => @index.encrypted_attributes(class_name).include?(name) }
           end
         end
+      end
+
+      def refuse_missing(class_name)
+        return if @index.location(class_name)
+
+        raise Error, ".control_check.yml names class #{class_name}, which is not in the code."
       end
     end
   end

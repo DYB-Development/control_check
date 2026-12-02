@@ -39,4 +39,11 @@ class TestEncryption < Minitest::Test
 
     assert result["passed"]
   end
+
+  def test_stops_the_run_naming_a_class_that_is_not_in_the_code
+    encryption = ControlCheck::Controls::Encryption.new({ "Billing::Invoice" => ["number"] }, index)
+    error = assert_raises(ControlCheck::Error) { encryption.result }
+
+    assert_includes error.message, "class Billing::Invoice"
+  end
 end
