@@ -27,7 +27,8 @@ module ControlCheck
 
     def report
       control_file = read_control_file
-      Report.new(commit: @files.commit, control_file: control_file, controls: controls(ControlFile.new(control_file).declared))
+      declared = ControlFile.new(control_file).declared
+      Report.new(commit: @files.commit, control_file: control_file, controls: controls(declared))
     end
 
     private
