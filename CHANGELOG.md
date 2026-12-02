@@ -17,6 +17,10 @@
 - A call on a constant path whose first part is not a constant, such as `record_class::AIMS.keys`, is skipped instead of stopping the check, in controllers, models and recurring commands.
 
 ### Added
+- A `verify` command rebuilds the report on the commit a summary names and says whether its SHA-256 digest matches the summary's digest.
+- A mismatch names each control whose result differs from the summary.
+- The verify command refuses to run, and exits with status 2, when the checkout is not at the summary's commit or the checker's version differs from the summary's, naming the commit or the version to install.
+- The README shows how to check a summary's signature with cosign before verifying it.
 - The encryption control raises a finding for each column in `db/schema.rb` whose name contains token, secret, password, credential or key and that the control file names neither sensitive nor not sensitive.
 - A `not_sensitive` section in `.control_check.yml` lists, under each table name, the columns that look sensitive and are not.
 - A `support_session` section in `.control_check.yml` names the sign-in method, the support session method it must answer through, and the sign-in files.
