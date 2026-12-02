@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+- A `support_session` section in `.control_check.yml` names the sign-in method, the support session method it must answer through, and the sign-in files.
+- The support session control passes when the sign-in method is defined once and answers through the support session method.
+- A missing sign-in method, a definition that does not answer through the support session method, and each further definition are findings.
+- A call that signs a person in or switches to another user outside the sign-in files is a finding naming the call, file and line.
+- A locked gem for acting as another user, such as pretender, is a finding naming the gem.
+- A route that mentions impersonating is a finding naming the route, file and line.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added
