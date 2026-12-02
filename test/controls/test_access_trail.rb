@@ -45,4 +45,14 @@ class TestAccessTrail < Minitest::Test
     assert_equal [{ "finding" => "appears nowhere in the code", "call" => "AccessTrail.record!" }],
                  result(config: config)["findings"]
   end
+
+  def test_lists_each_named_action_and_whether_it_records_access
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[show index] })
+
+    expected = [
+      { "controller" => "Integrations::CallsController", "action" => "show", "recorded" => true },
+      { "controller" => "Integrations::CallsController", "action" => "index", "recorded" => false }
+    ]
+    assert_equal expected, result(config: config)["actions"]
+  end
 end
