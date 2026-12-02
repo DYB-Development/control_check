@@ -18,13 +18,8 @@ module ControlCheck
       private
 
       def findings
-        call_missing + unrecorded_actions
-      end
-
-      def call_missing
-        return [] if @index.called?(recording_call)
-
-        [{ "finding" => "appears nowhere in the code", "call" => recording_call }]
+        refuse_missing("call #{recording_call}") unless @index.called?(recording_call)
+        unrecorded_actions
       end
 
       def unrecorded_actions
