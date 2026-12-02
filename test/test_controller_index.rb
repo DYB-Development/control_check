@@ -40,4 +40,20 @@ class TestControllerIndex < Minitest::Test
 
     assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
   end
+
+  def test_a_before_action_that_skips_the_action_records_nothing_for_it
+    found = index(<<~RUBY)
+      class Integrations::CallsController < Integrations::BaseController
+        before_action :record_view, except: :show
+
+        def show; end
+
+        def record_view
+          Integrations::Hub.record_access(person: current_user)
+        end
+      end
+    RUBY
+
+    refute found.records?("Integrations::CallsController", "show", RECORDING_CALL)
+  end
 end

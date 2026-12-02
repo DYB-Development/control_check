@@ -4,9 +4,9 @@ require "prism"
 
 module ControlCheck
   class ControllerIndex
-    Callback = Struct.new(:names, :only) do
+    Callback = Struct.new(:names, :only, :except) do
       def runs_for?(action)
-        only.nil? || only.include?(action)
+        (only.nil? || only.include?(action)) && !except.to_a.include?(action)
       end
     end
 
@@ -76,7 +76,8 @@ module ControlCheck
       def add_callback(node)
         arguments = node.arguments&.arguments.to_a
         options = arguments.grep(Prism::KeywordHashNode).flat_map(&:elements)
-        @index.add_callback(current_name, Callback.new(names(arguments), option(options, "only")))
+        callback = Callback.new(names(arguments), option(options, "only"), option(options, "except"))
+        @index.add_callback(current_name, callback)
       end
 
       def option(options, key)
