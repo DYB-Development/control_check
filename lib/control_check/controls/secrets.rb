@@ -16,6 +16,7 @@ module ControlCheck
         "Rails credentials key" => %r{(?:\A|/)config/credentials/[^/]+\.key\z},
         "environment file" => %r{(?:\A|/)\.env(?:\.(?!(?:example|sample|template)\z)[^/]+)?\z}
       }.freeze
+      ENCRYPTED_CREDENTIALS = %r{(?:\A|/)config/credentials(?:/[^/]+)?\.yml\.enc\z}
 
       def initialize(config, sources)
         @config = config
@@ -30,7 +31,7 @@ module ControlCheck
       private
 
       def findings
-        sorted = @sources.sort
+        sorted = @sources.reject { |path, _| path.match?(ENCRYPTED_CREDENTIALS) }.sort
         sorted.filter_map { |path, _| secrets_file(path) } + sorted.flat_map { |path, source| shaped_values(path, source) }
       end
 

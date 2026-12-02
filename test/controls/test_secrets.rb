@@ -75,4 +75,11 @@ class TestSecrets < Minitest::Test
   def test_passes_an_example_environment_file
     assert result({ ".env.example" => "DATABASE_PASSWORD=\n", ".env.sample" => "", ".env.template" => "" })["passed"]
   end
+
+  def test_passes_encrypted_rails_credentials_files
+    ciphertext = "#{"AKIA"}#{"Q" * 16}--#{"ab" * 8}\n"
+
+    assert result({ "config/credentials.yml.enc" => ciphertext,
+                    "config/credentials/production.yml.enc" => ciphertext })["passed"]
+  end
 end
