@@ -110,4 +110,19 @@ class TestCLI < Minitest::Test
 
     assert_equal [0, "The rebuilt report's digest matches the summary's digest.\n"], [status, stdout]
   end
+
+  def test_verify_names_each_control_that_differs_and_exits_one_when_the_digest_does_not_match
+    root = codebase
+    summary = ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_h
+    summary["controls"]["encryption"] = "passed"
+    summary["report_sha256"] = "0" * 64
+    path = File.join(root, "published_summary.json")
+    File.write(path, JSON.generate(summary))
+
+    status, stdout, = run_verify(root, path)
+
+    expected = "The rebuilt report's digest does not match the summary's digest.\n" \
+               "The rerun gives a different result for encryption.\n"
+    assert_equal [1, expected], [status, stdout]
+  end
 end

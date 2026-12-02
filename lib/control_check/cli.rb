@@ -46,10 +46,21 @@ module ControlCheck
     end
 
     def verify(argv)
-      summary = JSON.parse(File.read(argv.first))
-      Verify.new(@root, summary).matches?
+      verify = Verify.new(@root, JSON.parse(File.read(argv.first)))
+      return matched if verify.matches?
+
+      mismatched(verify.differing_controls)
+    end
+
+    def matched
       @stdout.puts("The rebuilt report's digest matches the summary's digest.")
       0
+    end
+
+    def mismatched(controls)
+      @stdout.puts("The rebuilt report's digest does not match the summary's digest.")
+      controls.each { |name| @stdout.puts("The rerun gives a different result for #{name}.") }
+      1
     end
 
     def write(out, report)
