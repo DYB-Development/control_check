@@ -37,6 +37,7 @@ module ControlCheck
         @config.fetch("actions", {}).flat_map do |controller, names|
           refuse_missing("class #{controller}") unless @index.controller?(controller)
           names.map do |name|
+            refuse_missing("method #{controller}##{name}") unless @index.defines?(controller, name)
             { "controller" => controller, "action" => name,
               "recorded" => @index.records?(controller, name, recording_call) }
           end

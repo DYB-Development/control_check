@@ -30,11 +30,10 @@ class TestAccessTrail < Minitest::Test
   end
 
   def test_raises_a_finding_naming_the_controller_and_each_named_action_that_makes_no_recording_call
-    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show edit] })
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show] })
 
     expected = [
-      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "index" },
-      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "edit" }
+      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "index" }
     ]
     assert_equal expected, result(config: config)["findings"]
   end
@@ -61,5 +60,12 @@ class TestAccessTrail < Minitest::Test
     error = assert_raises(ControlCheck::Error) { result(config: config) }
 
     assert_includes error.message, "class Integrations::VisitsController"
+  end
+
+  def test_stops_the_run_naming_an_action_its_controller_does_not_define
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[show edit] })
+    error = assert_raises(ControlCheck::Error) { result(config: config) }
+
+    assert_includes error.message, "method Integrations::CallsController#edit"
   end
 end
