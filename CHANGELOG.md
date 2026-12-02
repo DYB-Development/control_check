@@ -5,6 +5,7 @@
 ### Fixed
 - The encryption control reads only Ruby files in the application folder, so views, stylesheets and JavaScript are never reported as models.
 - A Ruby file that does not parse is skipped, and the check still writes its report.
+- A call on a constant path whose first part is not a constant, such as `record_class::AIMS.keys`, is skipped instead of stopping the check, in controllers, models and recurring commands.
 
 ### Added
 - A `support_session` section in `.control_check.yml` names the sign-in method, the support session method it must answer through, and the sign-in files.
