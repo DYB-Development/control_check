@@ -29,4 +29,11 @@ class TestSecrets < Minitest::Test
 
     assert_equal [{ "finding" => "holds a secret", "kind" => "GitHub token", "file" => "bin/release", "line" => 1 }], found
   end
+
+  def test_raises_a_finding_for_a_stripe_secret_key
+    found = result({ "config/stripe.rb" => "Stripe.api_key = \"#{"sk_"}test_#{"x9" * 12}\"\n" })["findings"]
+
+    assert_equal [{ "finding" => "holds a secret", "kind" => "Stripe secret key", "file" => "config/stripe.rb",
+                    "line" => 1 }], found
+  end
 end
