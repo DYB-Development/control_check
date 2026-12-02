@@ -25,4 +25,12 @@ class TestCommittedFiles < Minitest::Test
 
     assert_equal git(dir, "rev-parse", "HEAD").strip, ControlCheck::CommittedFiles.new(dir).commit
   end
+
+  def test_reads_several_files_as_committed_in_one_call
+    dir = build_repo("a.rb" => "one\n", "b/c.txt" => "two\nthree\n")
+    write_files(dir, "a.rb" => "edited\n")
+
+    assert_equal({ "a.rb" => "one\n", "b/c.txt" => "two\nthree\n" },
+                 ControlCheck::CommittedFiles.new(dir).read_all(["a.rb", "b/c.txt"]))
+  end
 end
