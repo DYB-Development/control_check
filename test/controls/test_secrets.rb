@@ -91,4 +91,11 @@ class TestSecrets < Minitest::Test
                   "line" => 3 }]
     assert_equal expected, result({ "test/fixtures/stripe.yml" => fixture }, config)["findings"]
   end
+
+  def test_reads_a_file_holding_bytes_that_are_not_utf8
+    found = result({ "vendor/blob.dat" => "\xFF\xFE\n#{PRIVATE_KEY}\n" })["findings"]
+
+    assert_equal [{ "finding" => "holds a secret", "kind" => "private key", "file" => "vendor/blob.dat", "line" => 2 }],
+                 found
+  end
 end

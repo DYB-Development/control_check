@@ -45,7 +45,7 @@ module ControlCheck
       end
 
       def shaped_values(path, source)
-        source.each_line.with_index(1).flat_map do |text, line|
+        source.scrub.each_line.with_index(1).flat_map do |text, line|
           next [] if sample_value?(path, line)
 
           SHAPES.select { |_, shape| text.match?(shape) }.map do |kind, _|
