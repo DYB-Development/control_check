@@ -4,7 +4,8 @@ module ControlCheck
   module Controls
     class Secrets
       SHAPES = {
-        "private key" => /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/
+        "private key" => /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/,
+        "AWS access key" => /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/
       }.freeze
 
       def initialize(config, sources)

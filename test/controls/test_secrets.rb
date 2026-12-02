@@ -16,4 +16,11 @@ class TestSecrets < Minitest::Test
     expected = [{ "finding" => "holds a secret", "kind" => "private key", "file" => "config/deploy.pem", "line" => 2 }]
     assert_equal expected, found
   end
+
+  def test_raises_a_finding_for_a_cloud_access_key
+    found = result({ "config/storage.yml" => "amazon:\n  access_key_id: #{"AKIA"}#{"Q" * 16}\n" })["findings"]
+
+    expected = [{ "finding" => "holds a secret", "kind" => "AWS access key", "file" => "config/storage.yml", "line" => 2 }]
+    assert_equal expected, found
+  end
 end
