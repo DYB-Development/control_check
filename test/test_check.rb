@@ -131,4 +131,8 @@ class TestCheck < Minitest::Test
     ]
     assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["retention"]["findings"]
   end
+
+  def test_leaves_out_the_retention_control_when_the_control_file_does_not_name_it
+    refute_includes ControlCheck::Check.new(codebase).report.to_h["controls"].keys, "retention"
+  end
 end
