@@ -23,7 +23,7 @@ module ControlCheck
 
       def findings
         missing = records.reject { |record| exists?(record) }.map { |record| record["job"] }
-        raise Error, ".control_check.yml names job #{missing.first}, which is not in the code." if missing.any?
+        raise NotInCode, "job #{missing.first}" if missing.any?
 
         unscheduled
       end

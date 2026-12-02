@@ -44,7 +44,7 @@ module ControlCheck
       end
 
       def refuse_missing(name)
-        raise Error, ".control_check.yml names #{name}, which is not in the code."
+        raise NotInCode, name
       end
     end
   end

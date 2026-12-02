@@ -39,14 +39,14 @@ module ControlCheck
       def refuse_missing(class_name)
         return if @index.location(class_name)
 
-        raise Error, ".control_check.yml names class #{class_name}, which is not in the code."
+        raise NotInCode, "class #{class_name}"
       end
 
       def refuse_missing_attribute(class_name, name)
         table = @index.table_name(class_name) || @schema.table_for(class_name)
         return if @schema.columns(table).include?(name)
 
-        raise Error, ".control_check.yml names attribute #{class_name}.#{name}, which is not in the code."
+        raise NotInCode, "attribute #{class_name}.#{name}"
       end
     end
   end

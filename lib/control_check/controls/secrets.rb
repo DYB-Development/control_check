@@ -41,7 +41,7 @@ module ControlCheck
 
       def refuse_missing_sample_files
         missing = @config.fetch("sample_values", []).map { |sample| sample["file"] }.uniq - @sources.keys
-        raise Error, ".control_check.yml names file #{missing.first}, which is not in the code." if missing.any?
+        raise NotInCode, "file #{missing.first}" if missing.any?
       end
 
       def sample_value?(path, line)
