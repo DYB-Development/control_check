@@ -15,6 +15,10 @@
 - A secrets finding never holds any part of the secret's value.
 - A `secrets` section in `.control_check.yml` lists `sample_values` by file and line, and those lines are not findings.
 - Encrypted Rails credentials files and example environment files are not findings.
+- An `access_trail` section in `.control_check.yml` names the call that records access and each controller action that opens a sensitive record.
+- The access trail control passes an action that makes the recording call itself, through a method of its controller, or through a `before_action` that runs for it.
+- A named action that makes no recording call is a finding naming the controller and the action.
+- A recording call that appears nowhere in the code is a finding naming the call.
 
 ## [0.1.0] - 2026-12-01
 
