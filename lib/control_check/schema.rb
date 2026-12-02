@@ -24,7 +24,7 @@ module ControlCheck
 
     def table_for(class_name)
       words = class_name.split("::").map { |part| underscore(part) }
-      candidates = ["#{words.join("_")}s", "#{words.last}s"]
+      candidates = [pluralize(words.join("_")), pluralize(words.last)]
       candidates.find { |table| tables.include?(table) }
     end
 
@@ -33,6 +33,14 @@ module ControlCheck
     end
 
     private
+
+    def pluralize(word)
+      case word
+      when /[^aeiou]y\z/ then word.sub(/y\z/, "ies")
+      when /(?:s|x|z|ch|sh)\z/ then "#{word}es"
+      else "#{word}s"
+      end
+    end
 
     def underscore(name)
       name.gsub(/([A-Z\d]+)([A-Z][a-z])/, '\1_\2').gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase

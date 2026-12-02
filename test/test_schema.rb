@@ -43,4 +43,10 @@ class TestSchema < Minitest::Test
 
     assert_equal "invoices", schema.table_for("Billing::Invoice")
   end
+
+  def test_finds_the_table_of_a_class_whose_name_ends_in_a_consonant_and_y
+    schema = ControlCheck::Schema.new("create_table \"companies\" do |t|\n  t.string \"tax_id\"\nend\n")
+
+    assert_equal "companies", schema.table_for("Company")
+  end
 end
