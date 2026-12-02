@@ -114,4 +114,15 @@ class TestControllerIndex < Minitest::Test
 
     assert_equal [true, false], [found.called?(RECORDING_CALL), found.called?("AccessTrail.record!")]
   end
+
+  def test_says_whether_a_controller_defines_a_method
+    found = index(<<~RUBY)
+      class Integrations::CallsController < Integrations::BaseController
+        def show; end
+      end
+    RUBY
+
+    assert_equal [true, false], [found.defines?("Integrations::CallsController", "show"),
+                                 found.defines?("Integrations::CallsController", "edit")]
+  end
 end

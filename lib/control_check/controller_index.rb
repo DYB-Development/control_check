@@ -14,6 +14,7 @@ module ControlCheck
       @methods = Hash.new { |hash, name| hash[name] = {} }
       @callbacks = Hash.new { |hash, name| hash[name] = [] }
       @calls = Set.new
+      @definitions = Set.new
       ClassReader.read(sources) { Collector.new(self) }
     end
 
@@ -23,6 +24,14 @@ module ControlCheck
 
     def called?(call)
       @calls.include?(call)
+    end
+
+    def defines?(controller, method)
+      @definitions.include?([controller, method])
+    end
+
+    def add_definition(controller, method)
+      @definitions << [controller, method]
     end
 
     def add_callback(controller, callback)
@@ -54,6 +63,10 @@ module ControlCheck
       end
 
       private
+
+      def read_method(node)
+        @index.add_definition(namespace, node.name.to_s)
+      end
 
       def read_call(node)
         @index.add_call(namespace, current_method, call_name(node))
