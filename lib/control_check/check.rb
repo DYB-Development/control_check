@@ -58,7 +58,8 @@ module ControlCheck
     end
 
     def support_session(config)
-      Controls::SupportSession.new(config, index: source_index, locked_gems: locked_gems, routes: routes).result
+      Controls::SupportSession.new(config, index: source_index, paths: @files.paths, locked_gems: locked_gems,
+                                           routes: routes).result
     end
 
     def access_trail(config)

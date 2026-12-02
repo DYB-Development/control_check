@@ -15,9 +15,9 @@ class TestSupportSession < Minitest::Test
   SWITCH = "app/controllers/concerns/support_switch.rb"
   SWITCH_SOURCE = "module SupportSwitch\n  def current_user\n    effective_person\n  end\nend\n"
 
-  def result(sources = { SWITCH => SWITCH_SOURCE }, locked_gems: [], routes: {})
+  def result(sources = { SWITCH => SWITCH_SOURCE }, locked_gems: [], routes: {}, paths: CONFIG["sign_in_files"])
     ControlCheck::Controls::SupportSession.new(CONFIG, index: ControlCheck::SourceIndex.new(sources),
-                                                       locked_gems: locked_gems,
+                                                       locked_gems: locked_gems, paths: paths,
                                                        routes: ControlCheck::Routes.new(routes).routes).result
   end
 
@@ -102,5 +102,11 @@ class TestSupportSession < Minitest::Test
     error = assert_raises(ControlCheck::Error) { result({ SWITCH => source }) }
 
     assert_includes error.message, "method effective_person"
+  end
+
+  def test_stops_the_run_naming_a_sign_in_file_that_is_not_committed
+    error = assert_raises(ControlCheck::Error) { result(paths: [SWITCH]) }
+
+    assert_includes error.message, "file app/controllers/support_sign_ins_controller.rb"
   end
 end
