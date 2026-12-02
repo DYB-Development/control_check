@@ -23,4 +23,14 @@ class TestSchema < Minitest::Test
 
     assert_includes error.message, "db/schema.rb"
   end
+
+  def test_finds_the_table_of_a_class_inside_a_namespace_by_its_full_name
+    schema = ControlCheck::Schema.new(<<~RUBY)
+      create_table "billing_line_items" do |t|
+        t.string "account_number"
+      end
+    RUBY
+
+    assert_equal "billing_line_items", schema.table_for("Billing::LineItem")
+  end
 end

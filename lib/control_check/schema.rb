@@ -22,6 +22,17 @@ module ControlCheck
       @all_columns.select { |column| column.table == table }.map(&:name)
     end
 
+    def table_for(class_name)
+      words = class_name.split("::").map { |part| underscore(part) }
+      "#{words.join("_")}s"
+    end
+
+    private
+
+    def underscore(name)
+      name.gsub(/([A-Z\d]+)([A-Z][a-z])/, '\1_\2').gsub(/([a-z\d])([A-Z])/, '\1_\2').downcase
+    end
+
     class Collector < Prism::Visitor
       NOT_COLUMNS = %i[index check_constraint exclusion_constraint unique_constraint].freeze
 
