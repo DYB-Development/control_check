@@ -26,4 +26,12 @@ class TestVerify < Minitest::Test
     error = assert_raises(ControlCheck::Error) { ControlCheck::Verify.new(root, summary).matches? }
     assert_includes error.message, "0123456789abcdef0123456789abcdef01234567"
   end
+
+  def test_refuses_to_run_naming_the_version_to_install_when_the_summary_names_another
+    root = codebase
+    summary = summary_of(root).merge("checker_version" => "9.9.9")
+
+    error = assert_raises(ControlCheck::Error) { ControlCheck::Verify.new(root, summary).matches? }
+    assert_includes error.message, "Install control_check 9.9.9"
+  end
 end
