@@ -96,4 +96,39 @@ class TestCheck < Minitest::Test
   def test_leaves_out_the_access_trail_control_when_the_control_file_does_not_name_it
     refute_includes ControlCheck::Check.new(codebase).report.to_h["controls"].keys, "access_trail"
   end
+
+  def test_checks_the_deletion_jobs_the_control_file_names_against_the_recurring_schedule
+    root = build_repo(
+      ".control_check.yml" => <<~YAML,
+        retention:
+          Integrations::Call:
+            period: 90 days
+            job: Integrations::DeleteOldCallsJob
+          AccessTrail::Entry:
+            period: 1 year
+            job: AccessTrail.prune
+            gem: access_trail
+          Console::Draft:
+            period: 30 days
+            job: Console::DeleteOldDraftsJob
+      YAML
+      "config/recurring.yml" => <<~YAML,
+        production:
+          delete_old_integration_calls:
+            class: Integrations::DeleteOldCallsJob
+          prune_access_trail:
+            command: "AccessTrail.prune"
+      YAML
+      "hubs/integrations/app/jobs/integrations/delete_old_calls_job.rb" =>
+        "class Integrations::DeleteOldCallsJob < ApplicationJob\nend\n",
+      "Gemfile.lock" => "GEM\n  specs:\n    access_trail (1.0.0)\n"
+    )
+
+    expected = [
+      { "finding" => "has a deletion job that does not exist in the code", "record" => "Console::Draft",
+        "job" => "Console::DeleteOldDraftsJob" },
+      { "finding" => "has no scheduled deletion job", "record" => "Console::Draft", "job" => "Console::DeleteOldDraftsJob" }
+    ]
+    assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["retention"]["findings"]
+  end
 end

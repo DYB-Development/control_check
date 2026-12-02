@@ -5,6 +5,8 @@ require_relative "committed_files"
 require_relative "model_index"
 require_relative "source_index"
 require_relative "controller_index"
+require_relative "definition_index"
+require_relative "schedule"
 require_relative "lockfile"
 require_relative "routes"
 require_relative "report"
@@ -12,11 +14,12 @@ require_relative "controls/encryption"
 require_relative "controls/support_session"
 require_relative "controls/secrets"
 require_relative "controls/access_trail"
+require_relative "controls/retention"
 
 module ControlCheck
   class Check
     SOURCE_FOLDERS = %w[app/ hubs/ lib/ config/].freeze
-    DECLARED_CONTROLS = %w[support_session access_trail].freeze
+    DECLARED_CONTROLS = %w[support_session access_trail retention].freeze
 
     def initialize(root)
       @files = CommittedFiles.new(root)
@@ -57,6 +60,15 @@ module ControlCheck
 
     def access_trail(config)
       Controls::AccessTrail.new(config, ControllerIndex.new(sources)).result
+    end
+
+    def retention(config)
+      Controls::Retention.new(config, schedule: schedule, definitions: DefinitionIndex.new(sources),
+                                      locked_gems: locked_gems).result
+    end
+
+    def schedule
+      Schedule.new(@files.paths.include?(Schedule::PATH) ? @files.read(Schedule::PATH) : "")
     end
 
     def source_index
