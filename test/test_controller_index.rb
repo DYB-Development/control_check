@@ -1,0 +1,25 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "control_check/controller_index"
+
+class TestControllerIndex < Minitest::Test
+  CALLS = "hubs/integrations/app/controllers/integrations/calls_controller.rb"
+  RECORDING_CALL = "Integrations::Hub.record_access"
+
+  def index(source)
+    ControlCheck::ControllerIndex.new(CALLS => source)
+  end
+
+  def test_an_action_that_makes_the_recording_call_itself_records_access
+    found = index(<<~RUBY)
+      class Integrations::CallsController < Integrations::BaseController
+        def show
+          Integrations::Hub.record_access(person: current_user)
+        end
+      end
+    RUBY
+
+    assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
+  end
+end
