@@ -50,4 +50,11 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "holds a secret", "kind" => "Google API key", "file" => "app/views/maps/show.html.erb",
                     "line" => 1 }], found["findings"]
   end
+
+  def test_raises_a_finding_for_a_committed_rails_master_key
+    found = result({ "config/master.key" => "#{"0f" * 16}\n" })["findings"]
+
+    assert_equal [{ "finding" => "is a committed secrets file", "kind" => "Rails master key",
+                    "file" => "config/master.key" }], found
+  end
 end

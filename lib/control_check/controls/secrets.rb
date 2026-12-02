@@ -11,6 +11,9 @@ module ControlCheck
         "Slack token" => /\bxox[abposr]-[0-9A-Za-z-]{10,}/,
         "Google API key" => /\bAIza[0-9A-Za-z_-]{35}/
       }.freeze
+      SECRETS_FILES = {
+        "Rails master key" => %r{(?:\A|/)config/master\.key\z}
+      }.freeze
 
       def initialize(config, sources)
         @config = config
@@ -25,7 +28,13 @@ module ControlCheck
       private
 
       def findings
-        @sources.sort.flat_map { |path, source| shaped_values(path, source) }
+        sorted = @sources.sort
+        sorted.filter_map { |path, _| secrets_file(path) } + sorted.flat_map { |path, source| shaped_values(path, source) }
+      end
+
+      def secrets_file(path)
+        kind, = SECRETS_FILES.find { |_, pattern| path.match?(pattern) }
+        kind && { "finding" => "is a committed secrets file", "kind" => kind, "file" => path }
       end
 
       def shaped_values(path, source)
