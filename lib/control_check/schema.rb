@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "prism"
+require_relative "error"
 
 module ControlCheck
   class Schema
@@ -11,7 +12,10 @@ module ControlCheck
 
     def initialize(source)
       @all_columns = []
-      Prism.parse(source).value.accept(Collector.new(@all_columns))
+      result = Prism.parse(source)
+      raise Error, "#{PATH} does not parse as Ruby." unless result.success?
+
+      result.value.accept(Collector.new(@all_columns))
     end
 
     def columns(table)

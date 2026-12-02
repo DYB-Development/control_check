@@ -17,4 +17,10 @@ class TestSchema < Minitest::Test
   def test_lists_the_columns_of_a_table
     assert_equal %w[email ssn], ControlCheck::Schema.new(SOURCE).columns("users")
   end
+
+  def test_stops_the_run_naming_the_schema_when_it_does_not_parse
+    error = assert_raises(ControlCheck::Error) { ControlCheck::Schema.new("create_table \"users\" do |t|\n") }
+
+    assert_includes error.message, "db/schema.rb"
+  end
 end
