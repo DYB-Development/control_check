@@ -3,15 +3,22 @@
 module ControlCheck
   module Controls
     class Retention
-      def initialize(config)
+      def initialize(config, schedule:, definitions:)
         @config = config
+        @schedule = schedule
+        @definitions = definitions
       end
 
       def result
-        { "records" => records }
+        found = findings
+        { "passed" => found.empty?, "records" => records, "findings" => found }
       end
 
       private
+
+      def findings
+        []
+      end
 
       def records
         @config.map do |record, entry|
