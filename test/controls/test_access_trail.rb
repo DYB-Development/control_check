@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "control_check/controller_index"
+require "control_check/controls/access_trail"
+
+class TestAccessTrail < Minitest::Test
+  CONFIG = {
+    "recording_call" => "Integrations::Hub.record_access",
+    "actions" => { "Integrations::CallsController" => %w[show] }
+  }.freeze
+
+  CALLS = "hubs/integrations/app/controllers/integrations/calls_controller.rb"
+  CALLS_SOURCE = <<~RUBY
+    class Integrations::CallsController < Integrations::BaseController
+      def index; end
+
+      def show
+        Integrations::Hub.record_access(person: current_user)
+      end
+    end
+  RUBY
+
+  def result(sources = { CALLS => CALLS_SOURCE }, config: CONFIG)
+    ControlCheck::Controls::AccessTrail.new(config, ControlCheck::ControllerIndex.new(sources)).result
+  end
+
+  def test_passes_when_each_named_action_makes_the_recording_call
+    assert result["passed"]
+  end
+end
