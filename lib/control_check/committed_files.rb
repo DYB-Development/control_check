@@ -31,8 +31,10 @@ module ControlCheck
     private
 
     def next_blob(output)
-      size = output.gets.split.last.to_i
-      blob = output.read(size)
+      _, type, size = output.gets.split
+      return +"" unless type == "blob"
+
+      blob = output.read(size.to_i)
       output.read(1)
       blob.force_encoding(Encoding::UTF_8)
     end

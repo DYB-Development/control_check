@@ -33,4 +33,13 @@ class TestCommittedFiles < Minitest::Test
     assert_equal({ "a.rb" => "one\n", "b/c.txt" => "two\nthree\n" },
                  ControlCheck::CommittedFiles.new(dir).read_all(["a.rb", "b/c.txt"]))
   end
+
+  def test_reads_a_submodule_as_empty_and_goes_on_to_the_next_file
+    dir = build_repo("a.rb" => "one\n", "z.rb" => "two\n")
+    git(dir, "update-index", "--add", "--cacheinfo", "160000,#{"1" * 40},m_sub")
+    git(dir, "commit", "-q", "-m", "Add a submodule")
+
+    assert_equal({ "a.rb" => "one\n", "m_sub" => "", "z.rb" => "two\n" },
+                 ControlCheck::CommittedFiles.new(dir).read_all(["a.rb", "m_sub", "z.rb"]))
+  end
 end
