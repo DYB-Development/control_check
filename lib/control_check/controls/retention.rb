@@ -3,6 +3,8 @@
 module ControlCheck
   module Controls
     class Retention
+      CHECKS = "that each record's deletion job exists in the code and is scheduled, not what the job deletes"
+
       def initialize(config, schedule:, definitions:, locked_gems: [])
         @config = config
         @schedule = schedule
@@ -12,7 +14,7 @@ module ControlCheck
 
       def result
         found = findings
-        { "passed" => found.empty?, "records" => records, "findings" => found }
+        { "passed" => found.empty?, "checks" => CHECKS, "records" => records, "findings" => found }
       end
 
       private

@@ -47,4 +47,9 @@ class TestRetention < Minitest::Test
 
     assert result(config: config, recurring: recurring, sources: {}, locked_gems: ["access_trail"])["passed"]
   end
+
+  def test_says_it_checks_that_a_deletion_job_exists_and_is_scheduled_and_not_what_it_deletes
+    assert_equal "that each record's deletion job exists in the code and is scheduled, not what the job deletes",
+                 result["checks"]
+  end
 end
