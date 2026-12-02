@@ -43,7 +43,8 @@ module ControlCheck
       private
 
       def constant?(node)
-        node.is_a?(Prism::ConstantReadNode) || node.is_a?(Prism::ConstantPathNode)
+        node.is_a?(Prism::ConstantReadNode) ||
+          (node.is_a?(Prism::ConstantPathNode) && (node.parent.nil? || constant?(node.parent)))
       end
     end
   end

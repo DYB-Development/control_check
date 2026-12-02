@@ -38,6 +38,12 @@ class TestSchedule < Minitest::Test
     refute schedule(source).scheduled?("Integrations::DeleteOldCallsJob")
   end
 
+  def test_a_command_calling_a_method_on_a_constant_path_with_a_dynamic_part_still_schedules_its_job
+    source = "production:\n  delete_calls:\n    command: \"jobs::Delete.run; Integrations::DeleteOldCallsJob.perform_later\"\n"
+
+    assert schedule(source).scheduled?("Integrations::DeleteOldCallsJob")
+  end
+
   def test_an_empty_recurring_schedule_schedules_nothing
     refute schedule("").scheduled?("Integrations::DeleteOldCallsJob")
   end
