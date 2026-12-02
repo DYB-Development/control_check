@@ -3,10 +3,11 @@
 module ControlCheck
   module Controls
     class Retention
-      def initialize(config, schedule:, definitions:)
+      def initialize(config, schedule:, definitions:, locked_gems: [])
         @config = config
         @schedule = schedule
         @definitions = definitions
+        @locked_gems = locked_gems
       end
 
       def result
@@ -21,9 +22,13 @@ module ControlCheck
       end
 
       def missing
-        records.reject { |record| @definitions.defined?(record["job"]) }.map do |record|
+        records.reject { |record| exists?(record) }.map do |record|
           finding("has a deletion job that does not exist in the code", record)
         end
+      end
+
+      def exists?(record)
+        @definitions.defined?(record["job"]) || @locked_gems.include?(@config.dig(record["record"], "gem"))
       end
 
       def unscheduled
