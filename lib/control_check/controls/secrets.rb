@@ -32,7 +32,8 @@ module ControlCheck
 
       def findings
         sorted = @sources.reject { |path, _| path.match?(ENCRYPTED_CREDENTIALS) }.sort
-        sorted.filter_map { |path, _| secrets_file(path) } + sorted.flat_map { |path, source| shaped_values(path, source) }
+        sorted.filter_map { |path, _| secrets_file(path) } +
+          sorted.flat_map { |path, source| shaped_values(path, source) }
       end
 
       def sample_value?(path, line)

@@ -4,7 +4,7 @@ require "test_helper"
 require "control_check/controls/secrets"
 
 class TestSecrets < Minitest::Test
-  PRIVATE_KEY = "-----BEGIN #{"RSA PRIVATE"} KEY-----".freeze
+  PRIVATE_KEY = "-----BEGIN RSA PRIVATE KEY-----"
 
   def result(sources, config = {})
     ControlCheck::Controls::Secrets.new(config, sources).result
@@ -18,34 +18,36 @@ class TestSecrets < Minitest::Test
   end
 
   def test_raises_a_finding_for_a_cloud_access_key
-    found = result({ "config/storage.yml" => "amazon:\n  access_key_id: #{"AKIA"}#{"Q" * 16}\n" })["findings"]
+    found = result({ "config/storage.yml" => "amazon:\n  access_key_id: AKIA#{"Q" * 16}\n" })["findings"]
 
-    expected = [{ "finding" => "holds a secret", "kind" => "AWS access key", "file" => "config/storage.yml", "line" => 2 }]
+    expected = [{ "finding" => "holds a secret", "kind" => "AWS access key", "file" => "config/storage.yml",
+                  "line" => 2 }]
     assert_equal expected, found
   end
 
   def test_raises_a_finding_for_a_github_token
-    found = result({ "bin/release" => "export GITHUB_TOKEN=#{"ghp_"}#{"a1" * 18}\n" })["findings"]
+    found = result({ "bin/release" => "export GITHUB_TOKEN=ghp_#{"a1" * 18}\n" })["findings"]
 
-    assert_equal [{ "finding" => "holds a secret", "kind" => "GitHub token", "file" => "bin/release", "line" => 1 }], found
+    assert_equal [{ "finding" => "holds a secret", "kind" => "GitHub token", "file" => "bin/release", "line" => 1 }],
+                 found
   end
 
   def test_raises_a_finding_for_a_stripe_secret_key
-    found = result({ "config/stripe.rb" => "Stripe.api_key = \"#{"sk_"}test_#{"x9" * 12}\"\n" })["findings"]
+    found = result({ "config/stripe.rb" => "Stripe.api_key = \"sk_test_#{"x9" * 12}\"\n" })["findings"]
 
     assert_equal [{ "finding" => "holds a secret", "kind" => "Stripe secret key", "file" => "config/stripe.rb",
                     "line" => 1 }], found
   end
 
   def test_raises_a_finding_for_a_slack_token
-    found = result({ "config/slack.yml" => "token: #{"xoxb"}-1234567890-#{"Ab" * 12}\n" })["findings"]
+    found = result({ "config/slack.yml" => "token: xoxb-1234567890-#{"Ab" * 12}\n" })["findings"]
 
     assert_equal [{ "finding" => "holds a secret", "kind" => "Slack token", "file" => "config/slack.yml",
                     "line" => 1 }], found
   end
 
   def test_raises_a_finding_for_a_google_api_key
-    found = result({ "app/views/maps/show.html.erb" => "<script src=\"maps.js?key=#{"AIza"}#{"Sy" * 17}Q\">\n" })
+    found = result({ "app/views/maps/show.html.erb" => "<script src=\"maps.js?key=AIza#{"Sy" * 17}Q\">\n" })
 
     assert_equal [{ "finding" => "holds a secret", "kind" => "Google API key", "file" => "app/views/maps/show.html.erb",
                     "line" => 1 }], found["findings"]
@@ -77,14 +79,14 @@ class TestSecrets < Minitest::Test
   end
 
   def test_passes_encrypted_rails_credentials_files
-    ciphertext = "#{"AKIA"}#{"Q" * 16}--#{"ab" * 8}\n"
+    ciphertext = "AKIA#{"Q" * 16}--#{"ab" * 8}\n"
 
     assert result({ "config/credentials.yml.enc" => ciphertext,
                     "config/credentials/production.yml.enc" => ciphertext })["passed"]
   end
 
   def test_passes_a_line_the_control_file_names_as_a_sample_value
-    fixture = "stripe:\n  secret_key: #{"sk_"}test_#{"x9" * 12}\n  other_key: #{"sk_"}test_#{"y8" * 12}\n"
+    fixture = "stripe:\n  secret_key: sk_test_#{"x9" * 12}\n  other_key: sk_test_#{"y8" * 12}\n"
     config = { "sample_values" => [{ "file" => "test/fixtures/stripe.yml", "line" => 2 }] }
 
     expected = [{ "finding" => "holds a secret", "kind" => "Stripe secret key", "file" => "test/fixtures/stripe.yml",
@@ -100,7 +102,7 @@ class TestSecrets < Minitest::Test
   end
 
   def test_a_finding_holds_no_part_of_the_secret_value
-    secret = "#{"ghp_"}Zq7#{"Wm4" * 12}"
+    secret = "ghp_Zq7#{"Wm4" * 12}"
     found = result({ "bin/release" => "GITHUB_TOKEN=#{secret}\n" })["findings"]
 
     refute_includes found.to_s, secret[4, 6]

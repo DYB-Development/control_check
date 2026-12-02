@@ -54,7 +54,7 @@ class TestCheck < Minitest::Test
   end
 
   def test_reports_secrets_in_committed_files_and_passes_the_sample_values_the_control_file_names
-    key = "#{"AKIA"}#{"Q" * 16}"
+    key = "AKIA#{"Q" * 16}"
     root = build_repo(
       ".control_check.yml" => "secrets:\n  sample_values:\n    - file: test/fixtures/aws.yml\n      line: 1\n",
       "test/fixtures/aws.yml" => "key: #{key}\n",
