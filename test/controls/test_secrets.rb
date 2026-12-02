@@ -57,4 +57,11 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "is a committed secrets file", "kind" => "Rails master key",
                     "file" => "config/master.key" }], found
   end
+
+  def test_raises_a_finding_for_a_committed_rails_credentials_key
+    found = result({ "config/credentials/production.key" => "#{"0f" * 16}\n" })["findings"]
+
+    assert_equal [{ "finding" => "is a committed secrets file", "kind" => "Rails credentials key",
+                    "file" => "config/credentials/production.key" }], found
+  end
 end

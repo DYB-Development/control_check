@@ -12,7 +12,8 @@ module ControlCheck
         "Google API key" => /\bAIza[0-9A-Za-z_-]{35}/
       }.freeze
       SECRETS_FILES = {
-        "Rails master key" => %r{(?:\A|/)config/master\.key\z}
+        "Rails master key" => %r{(?:\A|/)config/master\.key\z},
+        "Rails credentials key" => %r{(?:\A|/)config/credentials/[^/]+\.key\z}
       }.freeze
 
       def initialize(config, sources)
