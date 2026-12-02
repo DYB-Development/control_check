@@ -27,4 +27,10 @@ class TestRetention < Minitest::Test
   def test_passes_when_each_deletion_job_exists_and_is_scheduled
     assert result["passed"]
   end
+
+  def test_raises_a_finding_naming_the_record_and_the_job_when_the_job_is_not_scheduled
+    expected = [{ "finding" => "has no scheduled deletion job", "record" => "Integrations::Call",
+                  "job" => "Integrations::DeleteOldCallsJob" }]
+    assert_equal expected, result(recurring: "production: {}\n")["findings"]
+  end
 end

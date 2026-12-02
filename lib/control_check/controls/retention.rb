@@ -17,7 +17,9 @@ module ControlCheck
       private
 
       def findings
-        []
+        records.reject { |record| @schedule.scheduled?(record["job"]) }.map do |record|
+          { "finding" => "has no scheduled deletion job", "record" => record["record"], "job" => record["job"] }
+        end
       end
 
       def records
