@@ -6,12 +6,13 @@ require_relative "error"
 module ControlCheck
   class ControlFile
     PATH = ".control_check.yml"
-    SECTIONS = {
+    ANY_NAME = "*"
+    KEYS = {
       "encryption" => nil,
-      "secrets" => %w[sample_values],
-      "support_session" => %w[sign_in_method support_session_method sign_in_files],
-      "access_trail" => %w[recording_call actions],
-      "retention" => nil
+      "secrets" => { "sample_values" => nil },
+      "support_session" => { "sign_in_method" => nil, "support_session_method" => nil, "sign_in_files" => nil },
+      "access_trail" => { "recording_call" => nil, "actions" => nil },
+      "retention" => { ANY_NAME => { "period" => nil, "job" => nil, "gem" => nil } }
     }.freeze
 
     def initialize(source)
@@ -20,19 +21,23 @@ module ControlCheck
 
     def declared
       declared = YAML.safe_load(@source) || {}
-      refuse_unknown(declared.keys - SECTIONS.keys)
-      SECTIONS.each do |section, keys|
-        refuse_unknown((declared[section] || {}).keys - keys, "#{section}.") if keys
-      end
+      refuse_unknown(declared, KEYS, [])
       declared
     end
 
     private
 
-    def refuse_unknown(unknown, prefix = "")
-      return if unknown.empty?
+    def refuse_unknown(value, keys, path)
+      return unless keys && value.is_a?(Hash)
 
-      raise Error, "#{PATH} holds a key the checker does not know: #{prefix}#{unknown.first}"
+      value.each do |key, inner|
+        known = keys.fetch(key) { keys.fetch(ANY_NAME) { raise unknown_key(path + [key]) } }
+        refuse_unknown(inner, known, path + [key])
+      end
+    end
+
+    def unknown_key(path)
+      Error.new("#{PATH} holds a key the checker does not know: #{path.join(".")}")
     end
   end
 end

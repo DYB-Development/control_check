@@ -16,4 +16,11 @@ class TestControlFile < Minitest::Test
 
     assert_includes error.message, "support_session.sign_in_metod"
   end
+
+  def test_stops_the_run_naming_a_key_on_a_retention_record_the_checker_does_not_know
+    source = "retention:\n  Integrations::Call:\n    perod: 90 days\n    job: DeleteJob\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "retention.Integrations::Call.perod"
+  end
 end
