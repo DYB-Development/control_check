@@ -43,4 +43,11 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "holds a secret", "kind" => "Slack token", "file" => "config/slack.yml",
                     "line" => 1 }], found
   end
+
+  def test_raises_a_finding_for_a_google_api_key
+    found = result({ "app/views/maps/show.html.erb" => "<script src=\"maps.js?key=#{"AIza"}#{"Sy" * 17}Q\">\n" })
+
+    assert_equal [{ "finding" => "holds a secret", "kind" => "Google API key", "file" => "app/views/maps/show.html.erb",
+                    "line" => 1 }], found["findings"]
+  end
 end

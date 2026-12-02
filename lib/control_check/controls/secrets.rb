@@ -8,7 +8,8 @@ module ControlCheck
         "AWS access key" => /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/,
         "GitHub token" => /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})/,
         "Stripe secret key" => /\b[sr]k_(?:live|test)_[0-9A-Za-z]{10,}/,
-        "Slack token" => /\bxox[abposr]-[0-9A-Za-z-]{10,}/
+        "Slack token" => /\bxox[abposr]-[0-9A-Za-z-]{10,}/,
+        "Google API key" => /\bAIza[0-9A-Za-z_-]{35}/
       }.freeze
 
       def initialize(config, sources)
