@@ -1,0 +1,18 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "control_check/definition_index"
+
+class TestDefinitionIndex < Minitest::Test
+  JOB = "hubs/integrations/app/jobs/integrations/delete_old_calls_job.rb"
+
+  def index(source)
+    ControlCheck::DefinitionIndex.new(JOB => source)
+  end
+
+  def test_a_class_defined_with_its_full_name_is_defined
+    found = index("class Integrations::DeleteOldCallsJob < ApplicationJob\nend\n")
+
+    assert found.defined?("Integrations::DeleteOldCallsJob")
+  end
+end

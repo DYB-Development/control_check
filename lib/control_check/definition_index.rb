@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+require "prism"
+
+module ControlCheck
+  class DefinitionIndex
+    def initialize(sources)
+      @names = []
+      sources.sort.each { |_, source| Prism.parse(source).value.accept(Collector.new(@names)) }
+    end
+
+    def defined?(name)
+      @names.include?(name)
+    end
+
+    class Collector < Prism::Visitor
+      def initialize(names)
+        super()
+        @names = names
+        @nesting = []
+      end
+
+      def visit_class_node(node)
+        open(node) { super }
+      end
+
+      private
+
+      def open(node)
+        @nesting.push(node.constant_path.full_name)
+        @names << @nesting.join("::")
+        yield
+        @nesting.pop
+      end
+    end
+  end
+end
