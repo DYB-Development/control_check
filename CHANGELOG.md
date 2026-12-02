@@ -19,6 +19,11 @@
 - The access trail control passes an action that makes the recording call itself, through a method of its controller, or through a `before_action` that runs for it.
 - A named action that makes no recording call is a finding naming the controller and the action.
 - A recording call that appears nowhere in the code is a finding naming the call.
+- A `retention` section in `.control_check.yml` names each record kept for a limited period, its retention period and the job that deletes it, and the gem that defines the job when one does.
+- The retention control passes a record whose job exists in the code and is scheduled in the production section of `config/recurring.yml`, as a job class or in a command that calls it.
+- A record whose job is not scheduled is a finding naming the record and the job.
+- A record whose job does not exist in the code, or in a locked gem the record names, is a finding naming the record and the job.
+- The retention report says it checks that each deletion job exists and is scheduled, and not what the job deletes.
 
 ## [0.1.0] - 2026-12-01
 
