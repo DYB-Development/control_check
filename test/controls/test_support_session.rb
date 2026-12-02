@@ -33,10 +33,10 @@ class TestSupportSession < Minitest::Test
     assert_equal expected, found
   end
 
-  def test_raises_a_finding_when_the_sign_in_method_is_not_defined
-    found = result({ SWITCH => "module SupportSwitch\nend\n" })["findings"]
+  def test_stops_the_run_naming_a_sign_in_method_that_is_not_defined
+    error = assert_raises(ControlCheck::Error) { result({ SWITCH => "module SupportSwitch\nend\n" }) }
 
-    assert_equal [{ "finding" => "is not defined", "method" => "current_user" }], found
+    assert_includes error.message, "method current_user"
   end
 
   def test_raises_a_finding_naming_the_file_and_line_of_a_second_definition

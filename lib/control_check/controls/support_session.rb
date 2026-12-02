@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error"
+
 module ControlCheck
   module Controls
     class SupportSession
@@ -22,7 +24,8 @@ module ControlCheck
       private
 
       def findings
-        not_defined + not_answering_through + defined_again + stray_sign_ins + acting_as_gems + impersonating_routes
+        refuse_missing("method #{sign_in_method}") if definitions.empty?
+        not_answering_through + defined_again + stray_sign_ins + acting_as_gems + impersonating_routes
       end
 
       def impersonating_routes
@@ -51,10 +54,8 @@ module ControlCheck
         end
       end
 
-      def not_defined
-        return [] if definitions.any?
-
-        [{ "finding" => "is not defined", "method" => sign_in_method }]
+      def refuse_missing(name)
+        raise Error, ".control_check.yml names #{name}, which is not in the code."
       end
 
       def not_answering_through
