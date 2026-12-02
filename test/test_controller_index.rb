@@ -94,6 +94,19 @@ class TestControllerIndex < Minitest::Test
     assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
   end
 
+  def test_finds_the_recording_call_beside_a_call_on_a_constant_path_with_a_dynamic_part
+    found = index(<<~RUBY)
+      class Integrations::CallsController < Integrations::BaseController
+        def show
+          @aims = record_class::AIMS.keys
+          Integrations::Hub.record_access(person: current_user)
+        end
+      end
+    RUBY
+
+    assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
+  end
+
   def test_says_whether_a_call_appears_anywhere_in_the_code
     found = ControlCheck::ControllerIndex.new(
       "config/initializers/console.rb" => "Integrations::Hub.record_access(person: person)\n"
