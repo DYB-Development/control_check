@@ -27,4 +27,10 @@ class TestDefinitionIndex < Minitest::Test
 
     assert found.defined?("AccessTrail.prune")
   end
+
+  def test_a_method_defined_in_the_singleton_class_is_defined_as_receiver_and_method
+    found = index("module AccessTrail\n  class << self\n    def prune\n    end\n  end\nend\n")
+
+    assert found.defined?("AccessTrail.prune")
+  end
 end

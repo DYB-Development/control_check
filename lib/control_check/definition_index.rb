@@ -18,6 +18,7 @@ module ControlCheck
         super()
         @names = names
         @nesting = []
+        @singleton = false
       end
 
       def visit_class_node(node)
@@ -28,8 +29,15 @@ module ControlCheck
         open(node) { super }
       end
 
+      def visit_singleton_class_node(node)
+        outer = @singleton
+        @singleton = node.expression.is_a?(Prism::SelfNode)
+        super
+        @singleton = outer
+      end
+
       def visit_def_node(node)
-        @names << "#{@nesting.join("::")}.#{node.name}" if node.receiver.is_a?(Prism::SelfNode)
+        @names << "#{@nesting.join("::")}.#{node.name}" if @singleton || node.receiver.is_a?(Prism::SelfNode)
         super
       end
 
