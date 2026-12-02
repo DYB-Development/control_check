@@ -71,4 +71,8 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "is a committed secrets file", "kind" => "environment file",
                     "file" => ".env.production" }], found
   end
+
+  def test_passes_an_example_environment_file
+    assert result({ ".env.example" => "DATABASE_PASSWORD=\n", ".env.sample" => "", ".env.template" => "" })["passed"]
+  end
 end
