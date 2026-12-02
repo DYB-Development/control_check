@@ -9,7 +9,7 @@ module ControlCheck
     ANY_NAME = "*"
     KEYS = {
       "encryption" => nil,
-      "secrets" => { "sample_values" => nil },
+      "secrets" => { "sample_values" => [{ "file" => nil, "line" => nil }] },
       "support_session" => { "sign_in_method" => nil, "support_session_method" => nil, "sign_in_files" => nil },
       "access_trail" => { "recording_call" => nil, "actions" => nil },
       "retention" => { ANY_NAME => { "period" => nil, "job" => nil, "gem" => nil } }
@@ -28,12 +28,16 @@ module ControlCheck
     private
 
     def refuse_unknown(value, keys, path)
-      return unless keys && value.is_a?(Hash)
-
-      value.each do |key, inner|
-        known = keys.fetch(key) { keys.fetch(ANY_NAME) { raise unknown_key(path + [key]) } }
-        refuse_unknown(inner, known, path + [key])
+      case [keys, value]
+      in [Array, Array] then value.each { |entry| refuse_unknown(entry, keys.first, path) }
+      in [Hash, Hash] then value.each { |key, inner| refuse_unknown_entry(inner, keys, path + [key]) }
+      else nil
       end
+    end
+
+    def refuse_unknown_entry(value, keys, path)
+      known = keys.fetch(path.last) { keys.fetch(ANY_NAME) { raise unknown_key(path) } }
+      refuse_unknown(value, known, path)
     end
 
     def unknown_key(path)

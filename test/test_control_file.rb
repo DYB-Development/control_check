@@ -23,4 +23,11 @@ class TestControlFile < Minitest::Test
 
     assert_includes error.message, "retention.Integrations::Call.perod"
   end
+
+  def test_stops_the_run_naming_a_key_on_a_sample_value_the_checker_does_not_know
+    source = "secrets:\n  sample_values:\n    - path: test/fixtures/aws.yml\n      line: 1\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "secrets.sample_values.path"
+  end
 end
