@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../error"
+require_relative "../schema"
 
 module ControlCheck
   module Controls
     class Encryption
+      SENSITIVE_LOOKING = /token|secret|password|credential|key/i
+
       def initialize(sensitive, index, schema)
         @sensitive = sensitive
         @index = index
@@ -19,10 +22,30 @@ module ControlCheck
       private
 
       def findings
+        unencrypted + unnamed_columns
+      end
+
+      def unencrypted
         attributes.reject { |attribute| attribute["encrypted"] }.map do |attribute|
           file, line = @index.location(attribute["class"])
           { "class" => attribute["class"], "attribute" => attribute["attribute"], "file" => file, "line" => line }
         end
+      end
+
+      def unnamed_columns
+        named = @sensitive.flat_map { |class_name, names| names.map { |name| [table(class_name), name] } }
+        @schema.all_columns.select { |column| column.name.match?(SENSITIVE_LOOKING) }
+               .reject { |column| named.include?([column.table, column.name]) }
+               .map { |column| unnamed_column(column) }
+      end
+
+      def unnamed_column(column)
+        { "finding" => "looks sensitive and is named neither sensitive nor not sensitive",
+          "table" => column.table, "column" => column.name, "file" => Schema::PATH, "line" => column.line }
+      end
+
+      def table(class_name)
+        @index.table_name(class_name) || @schema.table_for(class_name)
       end
 
       def attributes
@@ -43,8 +66,7 @@ module ControlCheck
       end
 
       def refuse_missing_attribute(class_name, name)
-        table = @index.table_name(class_name) || @schema.table_for(class_name)
-        return if @schema.columns(table).include?(name)
+        return if @schema.columns(table(class_name)).include?(name)
 
         raise NotInCode, "attribute #{class_name}.#{name}"
       end

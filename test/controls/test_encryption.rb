@@ -58,4 +58,27 @@ class TestEncryption < Minitest::Test
 
     assert_includes error.message, "attribute User.phnoe"
   end
+
+  def test_raises_a_finding_for_a_column_that_looks_sensitive_and_the_control_file_does_not_name
+    schema = ControlCheck::Schema.new(<<~RUBY)
+      create_table "users" do |t|
+        t.string "ssn"
+        t.string "phone"
+        t.string "api_token"
+      end
+    RUBY
+    result = ControlCheck::Controls::Encryption.new({ "User" => %w[ssn] }, index, schema).result
+
+    expected = [{ "finding" => "looks sensitive and is named neither sensitive nor not sensitive",
+                  "table" => "users", "column" => "api_token", "file" => "db/schema.rb", "line" => 4 }]
+    assert_equal expected, result["findings"]
+  end
+
+  def test_raises_no_finding_for_a_column_that_looks_sensitive_and_the_control_file_names_sensitive
+    schema = ControlCheck::Schema.new("create_table \"users\" do |t|\n  t.string \"api_key\"\nend\n")
+    source = "class User < ApplicationRecord\n  encrypts :api_key\nend\n"
+    index = ControlCheck::ModelIndex.new("app/models/user.rb" => source)
+
+    assert ControlCheck::Controls::Encryption.new({ "User" => %w[api_key] }, index, schema).result["passed"]
+  end
 end
