@@ -1,0 +1,56 @@
+# frozen_string_literal: true
+
+require "prism"
+
+module ControlCheck
+  class Schema
+    PATH = "db/schema.rb"
+    Column = Struct.new(:table, :name, :line)
+
+    attr_reader :all_columns
+
+    def initialize(source)
+      @all_columns = []
+      Prism.parse(source).value.accept(Collector.new(@all_columns))
+    end
+
+    def columns(table)
+      @all_columns.select { |column| column.table == table }.map(&:name)
+    end
+
+    class Collector < Prism::Visitor
+      NOT_COLUMNS = %i[index check_constraint exclusion_constraint unique_constraint].freeze
+
+      def initialize(columns)
+        super()
+        @columns = columns
+        @table = nil
+      end
+
+      def visit_call_node(node)
+        return within_table(node) { super } if node.receiver.nil? && node.name == :create_table
+
+        add_column(node) if @table && node.receiver.is_a?(Prism::LocalVariableReadNode)
+        super
+      end
+
+      private
+
+      def within_table(node)
+        @table = first_string(node)
+        yield
+        @table = nil
+      end
+
+      def add_column(node)
+        name = first_string(node)
+        @columns << Column.new(@table, name, node.location.start_line) if name && !NOT_COLUMNS.include?(node.name)
+      end
+
+      def first_string(node)
+        first = node.arguments&.arguments&.first
+        first.unescaped if first.is_a?(Prism::StringNode)
+      end
+    end
+  end
+end
