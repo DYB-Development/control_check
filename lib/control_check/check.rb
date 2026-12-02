@@ -65,7 +65,7 @@ module ControlCheck
     end
 
     def read_all(paths)
-      paths.to_h { |path| [path, @files.read(path)] }
+      @files.read_all(paths)
     end
   end
 end
