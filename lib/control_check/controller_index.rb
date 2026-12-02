@@ -4,17 +4,34 @@ require "prism"
 
 module ControlCheck
   class ControllerIndex
+    Callback = Struct.new(:names, :only) do
+      def runs_for?(action)
+        only.nil? || only.include?(action)
+      end
+    end
+
     def initialize(sources)
       @methods = Hash.new { |hash, name| hash[name] = {} }
+      @callbacks = Hash.new { |hash, name| hash[name] = [] }
       sources.sort.each { |_, source| Prism.parse(source).value.accept(Collector.new(self)) }
     end
 
     def records?(controller, action, call)
-      @methods[controller].fetch(action, []).include?(call)
+      entry_points(controller, action).any? { |name| @methods[controller].fetch(name, []).include?(call) }
+    end
+
+    def add_callback(controller, callback)
+      @callbacks[controller] << callback
     end
 
     def add_call(controller, method, call)
       (@methods[controller][method] ||= []) << call
+    end
+
+    private
+
+    def entry_points(controller, action)
+      @callbacks[controller].select { |callback| callback.runs_for?(action) }.flat_map(&:names) + [action]
     end
 
     class Collector < Prism::Visitor
@@ -45,11 +62,31 @@ module ControlCheck
       end
 
       def visit_call_node(node)
-        @index.add_call(@nesting.join("::"), @method, call_name(node)) if @method
+        @index.add_call(current_name, @method, call_name(node)) if @method
+        add_callback(node) if node.receiver.nil? && node.name == :before_action && @method.nil?
         super
       end
 
       private
+
+      def current_name
+        @nesting.join("::")
+      end
+
+      def add_callback(node)
+        arguments = node.arguments&.arguments.to_a
+        options = arguments.grep(Prism::KeywordHashNode).flat_map(&:elements)
+        @index.add_callback(current_name, Callback.new(names(arguments), option(options, "only")))
+      end
+
+      def option(options, key)
+        found = options.find { |element| element.key.is_a?(Prism::SymbolNode) && element.key.unescaped == key }
+        found && names(found.value.is_a?(Prism::ArrayNode) ? found.value.elements : [found.value])
+      end
+
+      def names(nodes)
+        nodes.select { |node| node.is_a?(Prism::SymbolNode) || node.is_a?(Prism::StringNode) }.map(&:unescaped)
+      end
 
       def call_name(node)
         receiver = node.receiver

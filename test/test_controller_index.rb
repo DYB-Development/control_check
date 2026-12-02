@@ -22,4 +22,22 @@ class TestControllerIndex < Minitest::Test
 
     assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
   end
+
+  def test_an_action_records_access_through_a_before_action_that_runs_for_it
+    found = index(<<~RUBY)
+      class Integrations::CallsController < Integrations::BaseController
+        before_action :record_view, only: %i[show edit]
+
+        def show; end
+
+        private
+
+        def record_view
+          Integrations::Hub.record_access(person: current_user)
+        end
+      end
+    RUBY
+
+    assert found.records?("Integrations::CallsController", "show", RECORDING_CALL)
+  end
 end
