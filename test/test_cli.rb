@@ -125,4 +125,19 @@ class TestCLI < Minitest::Test
                "The rerun gives a different result for encryption.\n"
     assert_equal [1, expected], [status, stdout]
   end
+
+  def test_verify_refuses_naming_the_summary_commit_and_exits_two_when_the_checkout_is_at_another
+    root = codebase
+    _, out = run_check(root)
+    write_files(root, "README.md" => "Later\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "Later")
+    summary_path = File.join(out, "control_check_summary.json")
+    commit = JSON.parse(File.read(summary_path))["commit"]
+
+    status, _, stderr = run_verify(root, summary_path)
+
+    assert_equal [2, "The summary names commit #{commit}, and the checkout is not at it. " \
+                     "Check out #{commit} and run verify again.\n"], [status, stderr]
+  end
 end

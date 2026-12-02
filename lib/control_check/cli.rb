@@ -41,7 +41,11 @@ module ControlCheck
       write(out, report)
       report.passed? ? 0 : 1
     rescue Error => e
-      @stderr.puts(e.message)
+      refused(e)
+    end
+
+    def refused(error)
+      @stderr.puts(error.message)
       2
     end
 
@@ -50,6 +54,8 @@ module ControlCheck
       return matched if verify.matches?
 
       mismatched(verify.differing_controls)
+    rescue Error => e
+      refused(e)
     end
 
     def matched
