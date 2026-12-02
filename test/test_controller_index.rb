@@ -125,4 +125,11 @@ class TestControllerIndex < Minitest::Test
     assert_equal [true, false], [found.defines?("Integrations::CallsController", "show"),
                                  found.defines?("Integrations::CallsController", "edit")]
   end
+
+  def test_says_whether_a_controller_class_is_defined
+    found = index("class Integrations::CallsController < Integrations::BaseController\nend\n")
+
+    assert_equal [true, false], [found.controller?("Integrations::CallsController"),
+                                 found.controller?("Integrations::VisitsController")]
+  end
 end

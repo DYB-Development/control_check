@@ -15,6 +15,7 @@ module ControlCheck
       @callbacks = Hash.new { |hash, name| hash[name] = [] }
       @calls = Set.new
       @definitions = Set.new
+      @controllers = Set.new
       ClassReader.read(sources) { Collector.new(self) }
     end
 
@@ -28,6 +29,14 @@ module ControlCheck
 
     def defines?(controller, method)
       @definitions.include?([controller, method])
+    end
+
+    def controller?(controller)
+      @controllers.include?(controller)
+    end
+
+    def add_controller(controller)
+      @controllers << controller
     end
 
     def add_definition(controller, method)
@@ -63,6 +72,10 @@ module ControlCheck
       end
 
       private
+
+      def read_namespace(_node)
+        @index.add_controller(namespace) if in_class?
+      end
 
       def read_method(node)
         @index.add_definition(namespace, node.name.to_s)
