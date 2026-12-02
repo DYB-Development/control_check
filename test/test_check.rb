@@ -9,7 +9,8 @@ class TestCheck < Minitest::Test
   def codebase
     build_repo(
       ".control_check.yml" => "encryption:\n  User:\n    - ssn\n    - phone\n",
-      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n"
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "db/schema.rb" => "create_table \"users\" do |t|\n  t.string \"ssn\"\n  t.string \"phone\"\nend\n"
     )
   end
 
@@ -22,12 +23,10 @@ class TestCheck < Minitest::Test
     ], attributes
   end
 
-  def test_writes_a_report_when_the_app_folder_holds_files_that_are_not_ruby_and_ruby_that_does_not_parse
+  def test_writes_a_report_when_the_app_folder_holds_files_that_are_not_ruby
     root = build_repo(
       ".control_check.yml" => "encryption:\n  User:\n    - ssn\n",
       "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
-      "app/models/broken.rb" => "class Broken < ApplicationRecord\n  def\nend\n",
-      "app/models/half.rb" => "class\nend\n",
       "app/views/users/show.html.erb" => "<div class=\"card\"><%= @user.name %></div>\n",
       "app/assets/stylesheets/application.css" => ".card { display: block; }\n",
       "app/javascript/controllers/card_controller.js" => "export default class extends Controller {}\n"
@@ -36,6 +35,44 @@ class TestCheck < Minitest::Test
     attributes = ControlCheck::Check.new(root).report.to_h["controls"]["encryption"]["attributes"]
 
     assert_equal [{ "class" => "User", "attribute" => "ssn", "encrypted" => true }], attributes
+  end
+
+  def test_stops_the_run_naming_a_ruby_file_that_does_not_parse
+    root = build_repo(
+      ".control_check.yml" => "encryption:\n  User:\n    - ssn\n",
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "app/models/broken.rb" => "class Broken < ApplicationRecord\n  def\nend\n"
+    )
+
+    error = assert_raises(ControlCheck::Error) { ControlCheck::Check.new(root).report }
+    assert_includes error.message, "app/models/broken.rb"
+  end
+
+  def test_stops_the_run_naming_a_key_the_control_file_holds_that_the_checker_does_not_know
+    root = build_repo(".control_check.yml" => "retension: {}\n")
+
+    error = assert_raises(ControlCheck::Error) { ControlCheck::Check.new(root).report }
+    assert_includes error.message, "retension"
+  end
+
+  def test_reports_schema_columns_that_look_sensitive_and_the_control_file_names_neither_way
+    root = build_repo(
+      ".control_check.yml" => "encryption:\n  User:\n    - ssn\nnot_sensitive:\n  users:\n    - step_key\n",
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "db/schema.rb" => <<~RUBY
+        ActiveRecord::Schema[8.0].define(version: 2026_12_01_000000) do
+          create_table "users", force: :cascade do |t|
+            t.string "ssn"
+            t.string "step_key"
+            t.string "reset_password_token"
+          end
+        end
+      RUBY
+    )
+
+    expected = [{ "finding" => "looks sensitive and is named neither sensitive nor not sensitive", "table" => "users",
+                  "column" => "reset_password_token", "file" => "db/schema.rb", "line" => 5 }]
+    assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["encryption"]["findings"]
   end
 
   def test_checks_the_sign_in_method_and_files_the_control_file_names
@@ -137,12 +174,11 @@ class TestCheck < Minitest::Test
       YAML
       "hubs/integrations/app/jobs/integrations/delete_old_calls_job.rb" =>
         "class Integrations::DeleteOldCallsJob < ApplicationJob\nend\n",
+      "app/jobs/console/delete_old_drafts_job.rb" => "class Console::DeleteOldDraftsJob < ApplicationJob\nend\n",
       "Gemfile.lock" => "GEM\n  specs:\n    access_trail (1.0.0)\n"
     )
 
     expected = [
-      { "finding" => "has a deletion job that does not exist in the code", "record" => "Console::Draft",
-        "job" => "Console::DeleteOldDraftsJob" },
       { "finding" => "has no scheduled deletion job", "record" => "Console::Draft", "job" => "Console::DeleteOldDraftsJob" }
     ]
     assert_equal expected, ControlCheck::Check.new(root).report.to_h["controls"]["retention"]["findings"]

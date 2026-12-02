@@ -84,4 +84,16 @@ class TestModelIndex < Minitest::Test
 
     assert_equal %w[account_number], index.encrypted_attributes("Invoice")
   end
+
+  def test_names_the_table_a_class_sets_for_itself
+    index = ControlCheck::ModelIndex.new(
+      "app/models/console/medium.rb" => <<~RUBY
+        class Console::Medium < ApplicationRecord
+          self.table_name = "console_mediums"
+        end
+      RUBY
+    )
+
+    assert_equal "console_mediums", index.table_name("Console::Medium")
+  end
 end

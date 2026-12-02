@@ -35,10 +35,10 @@ class TestRetention < Minitest::Test
     assert_equal expected, result(recurring: "production: {}\n")["findings"]
   end
 
-  def test_raises_a_finding_naming_the_record_and_the_job_when_the_job_does_not_exist_in_the_code
-    expected = [{ "finding" => "has a deletion job that does not exist in the code", "record" => "Integrations::Call",
-                  "job" => "Integrations::DeleteOldCallsJob" }]
-    assert_equal expected, result(sources: {})["findings"]
+  def test_stops_the_run_naming_a_deletion_job_that_is_not_in_the_code
+    error = assert_raises(ControlCheck::Error) { result(sources: {}) }
+
+    assert_includes error.message, "job Integrations::DeleteOldCallsJob"
   end
 
   def test_a_job_from_a_locked_gem_the_control_file_names_exists

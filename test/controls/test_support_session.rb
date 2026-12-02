@@ -15,9 +15,9 @@ class TestSupportSession < Minitest::Test
   SWITCH = "app/controllers/concerns/support_switch.rb"
   SWITCH_SOURCE = "module SupportSwitch\n  def current_user\n    effective_person\n  end\nend\n"
 
-  def result(sources = { SWITCH => SWITCH_SOURCE }, locked_gems: [], routes: {})
+  def result(sources = { SWITCH => SWITCH_SOURCE }, locked_gems: [], routes: {}, paths: CONFIG["sign_in_files"])
     ControlCheck::Controls::SupportSession.new(CONFIG, index: ControlCheck::SourceIndex.new(sources),
-                                                       locked_gems: locked_gems,
+                                                       locked_gems: locked_gems, paths: paths,
                                                        routes: ControlCheck::Routes.new(routes).routes).result
   end
 
@@ -26,17 +26,19 @@ class TestSupportSession < Minitest::Test
   end
 
   def test_raises_a_finding_when_the_sign_in_method_does_not_answer_through_the_support_session
-    found = result({ SWITCH => "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n" })["findings"]
+    sources = { SWITCH => "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n",
+                "lib/support.rb" => "def effective_person = nil\n" }
+    found = result(sources)["findings"]
 
     expected = [{ "finding" => "does not answer through the support session method",
                   "method" => "current_user", "file" => SWITCH, "line" => 2 }]
     assert_equal expected, found
   end
 
-  def test_raises_a_finding_when_the_sign_in_method_is_not_defined
-    found = result({ SWITCH => "module SupportSwitch\nend\n" })["findings"]
+  def test_stops_the_run_naming_a_sign_in_method_that_is_not_defined
+    error = assert_raises(ControlCheck::Error) { result({ SWITCH => "module SupportSwitch\nend\n" }) }
 
-    assert_equal [{ "finding" => "is not defined", "method" => "current_user" }], found
+    assert_includes error.message, "method current_user"
   end
 
   def test_raises_a_finding_naming_the_file_and_line_of_a_second_definition
@@ -93,5 +95,18 @@ class TestSupportSession < Minitest::Test
                   "route" => 'post "users/:id/act", to: "users#impersonate"',
                   "file" => "config/routes.rb", "line" => 3 }]
     assert_equal expected, result(routes: routes)["findings"]
+  end
+
+  def test_stops_the_run_naming_a_support_session_method_that_is_neither_defined_nor_called
+    source = "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n"
+    error = assert_raises(ControlCheck::Error) { result({ SWITCH => source }) }
+
+    assert_includes error.message, "method effective_person"
+  end
+
+  def test_stops_the_run_naming_a_sign_in_file_that_is_not_committed
+    error = assert_raises(ControlCheck::Error) { result(paths: [SWITCH]) }
+
+    assert_includes error.message, "file app/controllers/support_sign_ins_controller.rb"
   end
 end

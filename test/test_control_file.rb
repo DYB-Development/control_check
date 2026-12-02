@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "control_check/control_file"
+
+class TestControlFile < Minitest::Test
+  def test_stops_the_run_naming_a_section_the_checker_does_not_know
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new("encryptoin:\n  User:\n    - ssn\n").declared }
+
+    assert_includes error.message, "encryptoin"
+  end
+
+  def test_stops_the_run_naming_a_key_inside_a_section_the_checker_does_not_know
+    source = "support_session:\n  sign_in_metod: current_user\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "support_session.sign_in_metod"
+  end
+
+  def test_stops_the_run_naming_a_key_on_a_retention_record_the_checker_does_not_know
+    source = "retention:\n  Integrations::Call:\n    perod: 90 days\n    job: DeleteJob\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "retention.Integrations::Call.perod"
+  end
+
+  def test_stops_the_run_naming_a_key_on_a_sample_value_the_checker_does_not_know
+    source = "secrets:\n  sample_values:\n    - path: test/fixtures/aws.yml\n      line: 1\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "secrets.sample_values.path"
+  end
+end

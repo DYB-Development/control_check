@@ -30,20 +30,19 @@ class TestAccessTrail < Minitest::Test
   end
 
   def test_raises_a_finding_naming_the_controller_and_each_named_action_that_makes_no_recording_call
-    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show edit] })
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show] })
 
     expected = [
-      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "index" },
-      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "edit" }
+      { "finding" => "makes no recording call", "controller" => "Integrations::CallsController", "action" => "index" }
     ]
     assert_equal expected, result(config: config)["findings"]
   end
 
-  def test_raises_a_finding_when_the_recording_call_appears_nowhere_in_the_code
+  def test_stops_the_run_naming_a_recording_call_that_appears_nowhere_in_the_code
     config = CONFIG.merge("recording_call" => "AccessTrail.record!", "actions" => {})
+    error = assert_raises(ControlCheck::Error) { result(config: config) }
 
-    assert_equal [{ "finding" => "appears nowhere in the code", "call" => "AccessTrail.record!" }],
-                 result(config: config)["findings"]
+    assert_includes error.message, "call AccessTrail.record!"
   end
 
   def test_lists_each_named_action_and_whether_it_records_access
@@ -54,5 +53,19 @@ class TestAccessTrail < Minitest::Test
       { "controller" => "Integrations::CallsController", "action" => "index", "recorded" => false }
     ]
     assert_equal expected, result(config: config)["actions"]
+  end
+
+  def test_stops_the_run_naming_a_controller_that_is_not_in_the_code
+    config = CONFIG.merge("actions" => { "Integrations::VisitsController" => %w[show] })
+    error = assert_raises(ControlCheck::Error) { result(config: config) }
+
+    assert_includes error.message, "class Integrations::VisitsController"
+  end
+
+  def test_stops_the_run_naming_an_action_its_controller_does_not_define
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[show edit] })
+    error = assert_raises(ControlCheck::Error) { result(config: config) }
+
+    assert_includes error.message, "method Integrations::CallsController#edit"
   end
 end

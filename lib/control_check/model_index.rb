@@ -12,6 +12,7 @@ module ControlCheck
       @encrypted = Hash.new { |hash, name| hash[name] = [] }
       @includes = Hash.new { |hash, name| hash[name] = [] }
       @locations = {}
+      @table_names = {}
       ClassReader.read(sources.select { |path, _| self.class.model_path?(path) }) { |path| Collector.new(self, path) }
     end
 
@@ -22,6 +23,14 @@ module ControlCheck
 
     def location(class_name)
       @locations[class_name]
+    end
+
+    def table_name(class_name)
+      @table_names[class_name]
+    end
+
+    def add_table_name(class_name, table)
+      @table_names[class_name] = table
     end
 
     def add_encrypted(name, attributes)
@@ -57,12 +66,18 @@ module ControlCheck
       end
 
       def read_call(node)
+        record_table_name(node) if node.receiver.is_a?(Prism::SelfNode) && node.name == :table_name=
         return unless node.receiver.nil? && in_namespace?
 
         case node.name
         when :encrypts then @index.add_encrypted(namespace, symbol_arguments(node))
         when :include then record_include(node)
         end
+      end
+
+      def record_table_name(node)
+        table = node.arguments&.arguments&.first
+        @index.add_table_name(namespace, table.unescaped) if in_class? && table.is_a?(Prism::StringNode)
       end
 
       def record_include(node)

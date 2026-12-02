@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error"
+
 module ControlCheck
   module Controls
     class Retention
@@ -20,13 +22,10 @@ module ControlCheck
       private
 
       def findings
-        missing + unscheduled
-      end
+        missing = records.reject { |record| exists?(record) }.map { |record| record["job"] }
+        raise NotInCode, "job #{missing.first}" if missing.any?
 
-      def missing
-        records.reject { |record| exists?(record) }.map do |record|
-          finding("has a deletion job that does not exist in the code", record)
-        end
+        unscheduled
       end
 
       def exists?(record)

@@ -2,15 +2,26 @@
 
 ## [Unreleased]
 
+### Changed
+- A control file that names a class, attribute, method, job or file that is not in the code stops the run with a message naming it, and the check exits with status 2.
+- An encryption class with no definition in the code, and an attribute that its class does not encrypt and its table in `db/schema.rb` does not hold, stop the run.
+- An access trail controller with no definition, an action its controller does not define, and a recording call that appears nowhere in the code stop the run.
+- A sign-in method that is not defined, a support session method the code neither defines nor calls, and a sign-in file that is not committed stop the run.
+- A deletion job that is not in the code, or in a locked gem the record names, stops the run.
+- A sample value file that is not committed stops the run.
+- A control file key the checker does not know, at any level, stops the run with a message naming the key.
+- A Ruby file a control reads that does not parse, including `db/schema.rb`, stops the run with a message naming its path.
+
 ### Fixed
 - The encryption control reads only Ruby files in the application folder, so views, stylesheets and JavaScript are never reported as models.
-- A Ruby file that does not parse is skipped, and the check still writes its report.
 - A call on a constant path whose first part is not a constant, such as `record_class::AIMS.keys`, is skipped instead of stopping the check, in controllers, models and recurring commands.
 
 ### Added
+- The encryption control raises a finding for each column in `db/schema.rb` whose name contains token, secret, password, credential or key and that the control file names neither sensitive nor not sensitive.
+- A `not_sensitive` section in `.control_check.yml` lists, under each table name, the columns that look sensitive and are not.
 - A `support_session` section in `.control_check.yml` names the sign-in method, the support session method it must answer through, and the sign-in files.
 - The support session control passes when the sign-in method is defined once and answers through the support session method.
-- A missing sign-in method, a definition that does not answer through the support session method, and each further definition are findings.
+- A definition of the sign-in method that does not answer through the support session method, and each further definition, are findings.
 - A call that signs a person in or switches to another user outside the sign-in files is a finding naming the call, file and line.
 - A locked gem for acting as another user, such as pretender, is a finding naming the gem.
 - A route that mentions impersonating is a finding naming the route, file and line.
@@ -23,11 +34,9 @@
 - An `access_trail` section in `.control_check.yml` names the call that records access and each controller action that opens a sensitive record.
 - The access trail control passes an action that makes the recording call itself, through a method of its controller, or through a `before_action` that runs for it.
 - A named action that makes no recording call is a finding naming the controller and the action.
-- A recording call that appears nowhere in the code is a finding naming the call.
 - A `retention` section in `.control_check.yml` names each record kept for a limited period, its retention period and the job that deletes it, and the gem that defines the job when one does.
 - The retention control passes a record whose job exists in the code and is scheduled in the production section of `config/recurring.yml`, as a job class or in a command that calls it.
 - A record whose job is not scheduled is a finding naming the record and the job.
-- A record whose job does not exist in the code, or in a locked gem the record names, is a finding naming the record and the job.
 - The retention report says it checks that each deletion job exists and is scheduled, and not what the job deletes.
 
 ## [0.1.0] - 2026-12-01

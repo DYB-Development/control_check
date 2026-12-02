@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../error"
+
 module ControlCheck
   module Controls
     class AccessTrail
@@ -16,13 +18,8 @@ module ControlCheck
       private
 
       def findings
-        call_missing + unrecorded_actions
-      end
-
-      def call_missing
-        return [] if @index.called?(recording_call)
-
-        [{ "finding" => "appears nowhere in the code", "call" => recording_call }]
+        refuse_missing("call #{recording_call}") unless @index.called?(recording_call)
+        unrecorded_actions
       end
 
       def unrecorded_actions
@@ -33,7 +30,9 @@ module ControlCheck
 
       def actions
         @config.fetch("actions", {}).flat_map do |controller, names|
+          refuse_missing("class #{controller}") unless @index.controller?(controller)
           names.map do |name|
+            refuse_missing("method #{controller}##{name}") unless @index.defines?(controller, name)
             { "controller" => controller, "action" => name,
               "recorded" => @index.records?(controller, name, recording_call) }
           end
@@ -42,6 +41,10 @@ module ControlCheck
 
       def recording_call
         @config.fetch("recording_call")
+      end
+
+      def refuse_missing(name)
+        raise NotInCode, name
       end
     end
   end

@@ -65,6 +65,17 @@ retention:
     gem: access_trail
 ```
 
+To say that a column whose name looks sensitive is not, add a `not_sensitive` section
+naming it under its table, as `db/schema.rb` names the table:
+
+```yaml
+not_sensitive:
+  users:
+    - reset_password_sent_at
+  deploy_steps_step_runs:
+    - key
+```
+
 To let a line holding a test or sample value pass the secrets control, add a `secrets`
 section naming the file and line of each one:
 
@@ -95,6 +106,13 @@ each hub folder, `hubs/<name>/app/`.
 Each attribute that is not encrypted is a finding naming the class, the attribute, and
 the file and line where the class is defined.
 
+The control also reads the committed `db/schema.rb`. Each column whose name contains
+`token`, `secret`, `password`, `credential` or `key`, and that the control file names neither
+as a sensitive attribute nor under `not_sensitive`, is a finding naming the table, the column,
+and the file and line where the column is declared. A class's table is the one its model sets
+with `self.table_name`, or else the plural of its full name, such as `billing_invoices` for
+`Billing::Invoice`, or of its own name, such as `invoices`, whichever the schema holds.
+
 ### The support session control
 
 The control runs only when the control file has a `support_session` section. It reads
@@ -104,7 +122,6 @@ the committed Ruby files under `app/`, `hubs/`, `lib/` and `config/`, the commit
 It passes when the sign-in method is defined once and its body calls the support session
 method. Each of these is a finding:
 
-- The sign-in method is not defined.
 - Its first definition does not call the support session method, naming the file and line.
 - Each later definition of it, naming the file and line.
 - A call to `sign_in`, `bypass_sign_in`, `start_support_session` or `impersonate_user` in a
@@ -122,11 +139,8 @@ For each action the control file names, the report says whether it records acces
 action records access when its own body makes the recording call, when a method of the same
 controller that it calls makes it, or when a `before_action` in the controller that runs for
 the action makes it, following the callback's `only` and `except`. The recording call is
-matched by its receiver and method name exactly as the control file writes them. Each of
-these is a finding:
-
-- A named action that makes no recording call, naming the controller and the action.
-- A recording call that appears nowhere in the code, naming the call.
+matched by its receiver and method name exactly as the control file writes them. A named
+action that makes no recording call is a finding naming the controller and the action.
 
 ### The retention control
 
@@ -143,10 +157,8 @@ it as its `class`, or when the task's `command` calls it. A command calls a job 
 calls any method on that class, such as `perform_later`, and calls `AccessTrail.prune` when it
 makes that call. A job exists when the code defines a class or module with its full name, or
 defines its method on self or in `class << self`, or when the record names a `gem` that is
-locked in `Gemfile.lock`. Each of these is a finding:
-
-- A record whose job does not exist in the code, naming the record and the job.
-- A record whose job is not scheduled, naming the record and the job.
+locked in `Gemfile.lock`. A record whose job is not scheduled is a finding naming the record
+and the job.
 
 ### The secrets control
 
@@ -165,6 +177,21 @@ and the `.yml.enc` files under `config/credentials/`, are not read, and an envir
 ending in `.example`, `.sample` or `.template` is not a finding. Secrets in commits before
 `HEAD` are not checked.
 
+### What stops the run
+
+The check stops, writes no report, prints a message and exits with status 2 when:
+
+- The control file names something that is not in the code: an encryption class with no
+  definition, an attribute its class does not encrypt and its table does not hold, a
+  `not_sensitive` column its table does not hold, an access trail controller with no
+  definition or an action it does not define, a recording call that appears nowhere, a
+  sign-in method that is not defined, a support session method the code neither defines nor
+  calls, a deletion job that does not exist, or a sign-in file or sample value file that is
+  not committed. The message names it.
+- The control file holds a key the checker does not know, at any level. The message names
+  the key.
+- A Ruby file a control reads, or `db/schema.rb`, does not parse. The message names its path.
+
 ### The report
 
 The report names the commit, the checker version and the SHA-256 digest of the control
@@ -180,7 +207,8 @@ The summary names the commit, the checker version, each control as `passed` or
 
 - `0` when every control passed.
 - `1` when any control has a finding.
-- `2` when no `.control_check.yml` is committed at `HEAD`.
+- `2` when no `.control_check.yml` is committed at `HEAD`, or when the run stops for one of
+  the reasons above.
 - `64` when the command is not `check`.
 
 ## Installation

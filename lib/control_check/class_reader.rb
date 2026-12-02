@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 
 require "prism"
+require_relative "error"
 
 module ControlCheck
   class ClassReader < Prism::Visitor
     def self.read(sources)
       sources.sort.each do |path, source|
         result = Prism.parse(source)
-        result.value.accept(yield(path)) if result.success?
+        raise Error, "#{path} does not parse as Ruby." unless result.success?
+
+        result.value.accept(yield(path))
       end
     end
 
