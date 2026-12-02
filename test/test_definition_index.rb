@@ -15,4 +15,10 @@ class TestDefinitionIndex < Minitest::Test
 
     assert found.defined?("Integrations::DeleteOldCallsJob")
   end
+
+  def test_a_class_defined_inside_a_module_is_defined_by_its_full_name
+    found = index("module Integrations\n  class DeleteOldCallsJob < ApplicationJob\n  end\nend\n")
+
+    assert found.defined?("Integrations::DeleteOldCallsJob")
+  end
 end

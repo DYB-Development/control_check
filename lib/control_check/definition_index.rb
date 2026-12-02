@@ -24,6 +24,10 @@ module ControlCheck
         open(node) { super }
       end
 
+      def visit_module_node(node)
+        open(node) { super }
+      end
+
       private
 
       def open(node)
