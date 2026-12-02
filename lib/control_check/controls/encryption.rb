@@ -5,9 +5,10 @@ require_relative "../error"
 module ControlCheck
   module Controls
     class Encryption
-      def initialize(sensitive, index)
+      def initialize(sensitive, index, schema)
         @sensitive = sensitive
         @index = index
+        @schema = schema
       end
 
       def result
@@ -28,8 +29,9 @@ module ControlCheck
         @sensitive.flat_map do |class_name, names|
           refuse_missing(class_name)
           names.map do |name|
-            { "class" => class_name, "attribute" => name,
-              "encrypted" => @index.encrypted_attributes(class_name).include?(name) }
+            encrypted = @index.encrypted_attributes(class_name).include?(name)
+            refuse_missing_attribute(class_name, name) unless encrypted
+            { "class" => class_name, "attribute" => name, "encrypted" => encrypted }
           end
         end
       end
@@ -38,6 +40,13 @@ module ControlCheck
         return if @index.location(class_name)
 
         raise Error, ".control_check.yml names class #{class_name}, which is not in the code."
+      end
+
+      def refuse_missing_attribute(class_name, name)
+        table = @index.table_name(class_name) || @schema.table_for(class_name)
+        return if @schema.columns(table).include?(name)
+
+        raise Error, ".control_check.yml names attribute #{class_name}.#{name}, which is not in the code."
       end
     end
   end

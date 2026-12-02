@@ -3,6 +3,7 @@
 require_relative "committed_files"
 require_relative "control_file"
 require_relative "model_index"
+require_relative "schema"
 require_relative "source_index"
 require_relative "controller_index"
 require_relative "definition_index"
@@ -34,7 +35,8 @@ module ControlCheck
     private
 
     def controls(declared)
-      results = { "encryption" => Controls::Encryption.new(declared.fetch("encryption", {}), model_index).result }
+      encryption = Controls::Encryption.new(declared.fetch("encryption", {}), model_index, schema)
+      results = { "encryption" => encryption.result }
       results["secrets"] = Controls::Secrets.new(declared["secrets"] || {}, read_all(@files.paths)).result
       results.merge(declared_controls(declared))
     end
@@ -66,6 +68,10 @@ module ControlCheck
     def retention(config)
       Controls::Retention.new(config, schedule: schedule, definitions: DefinitionIndex.new(sources),
                                       locked_gems: locked_gems).result
+    end
+
+    def schema
+      Schema.new(@files.paths.include?(Schema::PATH) ? @files.read(Schema::PATH) : "")
     end
 
     def schedule

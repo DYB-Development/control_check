@@ -9,7 +9,8 @@ class TestCheck < Minitest::Test
   def codebase
     build_repo(
       ".control_check.yml" => "encryption:\n  User:\n    - ssn\n    - phone\n",
-      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n"
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "db/schema.rb" => "create_table \"users\" do |t|\n  t.string \"ssn\"\n  t.string \"phone\"\nend\n"
     )
   end
 

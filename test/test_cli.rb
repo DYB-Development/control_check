@@ -12,7 +12,8 @@ class TestCLI < Minitest::Test
   def codebase(attributes = "    - ssn\n    - phone\n")
     build_repo(
       ".control_check.yml" => "encryption:\n  User:\n#{attributes}",
-      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n"
+      "app/models/user.rb" => "class User < ApplicationRecord\n  encrypts :ssn\nend\n",
+      "db/schema.rb" => "create_table \"users\" do |t|\n  t.string \"ssn\"\n  t.string \"phone\"\nend\n"
     )
   end
 
