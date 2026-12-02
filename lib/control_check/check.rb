@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "yaml"
 require_relative "committed_files"
+require_relative "control_file"
 require_relative "model_index"
 require_relative "source_index"
 require_relative "controller_index"
@@ -27,7 +27,7 @@ module ControlCheck
 
     def report
       control_file = read_control_file
-      Report.new(commit: @files.commit, control_file: control_file, controls: controls(YAML.safe_load(control_file)))
+      Report.new(commit: @files.commit, control_file: control_file, controls: controls(ControlFile.new(control_file).declared))
     end
 
     private

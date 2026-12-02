@@ -47,6 +47,13 @@ class TestCheck < Minitest::Test
     assert_includes error.message, "app/models/broken.rb"
   end
 
+  def test_stops_the_run_naming_a_key_the_control_file_holds_that_the_checker_does_not_know
+    root = build_repo(".control_check.yml" => "retension: {}\n")
+
+    error = assert_raises(ControlCheck::Error) { ControlCheck::Check.new(root).report }
+    assert_includes error.message, "retension"
+  end
+
   def test_checks_the_sign_in_method_and_files_the_control_file_names
     root = build_repo(
       ".control_check.yml" => <<~YAML,
