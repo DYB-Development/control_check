@@ -36,4 +36,11 @@ class TestSecrets < Minitest::Test
     assert_equal [{ "finding" => "holds a secret", "kind" => "Stripe secret key", "file" => "config/stripe.rb",
                     "line" => 1 }], found
   end
+
+  def test_raises_a_finding_for_a_slack_token
+    found = result({ "config/slack.yml" => "token: #{"xoxb"}-1234567890-#{"Ab" * 12}\n" })["findings"]
+
+    assert_equal [{ "finding" => "holds a secret", "kind" => "Slack token", "file" => "config/slack.yml",
+                    "line" => 1 }], found
+  end
 end
