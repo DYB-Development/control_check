@@ -58,7 +58,11 @@ module ControlCheck
     end
 
     def namespace
-      @namespaces.map(&:first).join("::")
+      nesting.join("::")
+    end
+
+    def nesting
+      @namespaces.map(&:first)
     end
 
     def in_namespace?

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "prism"
+require_relative "class_reader"
 
 module ControlCheck
   class ModelIndex
@@ -12,7 +12,7 @@ module ControlCheck
       @encrypted = Hash.new { |hash, name| hash[name] = [] }
       @includes = Hash.new { |hash, name| hash[name] = [] }
       @locations = {}
-      sources.select { |path, _| self.class.model_path?(path) }.sort.each { |path, source| read(path, source) }
+      ClassReader.read(sources.select { |path, _| self.class.model_path?(path) }) { |path| Collector.new(self, path) }
     end
 
     def encrypted_attributes(class_name)
@@ -38,73 +38,37 @@ module ControlCheck
 
     private
 
-    def read(path, source)
-      Prism.parse(source).value.accept(Collector.new(self, path))
-    end
-
     def resolve(nesting, name)
       candidates = nesting.size.downto(0).map { |depth| (nesting.first(depth) + [name]).join("::") }
       candidates.find { |candidate| @encrypted.key?(candidate) } || name
     end
 
-    class Collector < Prism::Visitor
+    class Collector < ClassReader
       def initialize(index, path)
         super()
         @index = index
         @path = path
-        @nesting = []
-        @classes = []
-      end
-
-      def visit_class_node(node)
-        @nesting.push(node.constant_path.full_name)
-        @classes.push(current_name)
-        @index.add_location(current_name, @path, node.location.start_line)
-        super
-        @classes.pop
-        @nesting.pop
-      end
-
-      def visit_module_node(node)
-        @nesting.push(node.constant_path.full_name)
-        super
-        @nesting.pop
-      end
-
-      def visit_call_node(node)
-        record_call(node) if node.receiver.nil? && @nesting.any?
-        super
       end
 
       private
 
-      def record_call(node)
+      def read_namespace(node)
+        @index.add_location(namespace, @path, node.location.start_line) if in_class?
+      end
+
+      def read_call(node)
+        return unless node.receiver.nil? && in_namespace?
+
         case node.name
-        when :encrypts then @index.add_encrypted(current_name, symbol_arguments(node))
+        when :encrypts then @index.add_encrypted(namespace, symbol_arguments(node))
         when :include then record_include(node)
         end
       end
 
       def record_include(node)
-        return unless @classes.last == current_name
+        return unless in_class?
 
-        constant_arguments(node).each { |name| @index.add_include(current_name, @nesting.dup, name) }
-      end
-
-      def current_name
-        @nesting.join("::")
-      end
-
-      def symbol_arguments(node)
-        node.arguments&.arguments.to_a.grep(Prism::SymbolNode).map(&:unescaped)
-      end
-
-      def constant_arguments(node)
-        node.arguments&.arguments.to_a.select { |argument| constant?(argument) }.map(&:full_name)
-      end
-
-      def constant?(argument)
-        argument.is_a?(Prism::ConstantReadNode) || argument.is_a?(Prism::ConstantPathNode)
+        constant_arguments(node).each { |name| @index.add_include(namespace, nesting, name) }
       end
     end
   end
