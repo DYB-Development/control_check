@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "control_check/control_file"
+
+class TestControlFile < Minitest::Test
+  def test_stops_the_run_naming_a_section_the_checker_does_not_know
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new("encryptoin:\n  User:\n    - ssn\n").declared }
+
+    assert_includes error.message, "encryptoin"
+  end
+end
