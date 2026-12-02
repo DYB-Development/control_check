@@ -50,6 +50,8 @@ module ControlCheck
     end
 
     def verify(argv)
+      return usage unless argv.one?
+
       verify = Verify.new(@root, read_summary(argv.first))
       return matched if verify.matches?
 

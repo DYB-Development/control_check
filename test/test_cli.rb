@@ -149,4 +149,12 @@ class TestCLI < Minitest::Test
 
     assert_equal [2, "No summary file at #{path}.\n"], [status, stderr]
   end
+
+  def test_verify_prints_the_usage_and_exits_64_when_given_no_summary_file
+    stderr = StringIO.new
+
+    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["verify"])
+
+    assert_equal [64, "#{ControlCheck::CLI::USAGE}\n"], [status, stderr.string]
+  end
 end
