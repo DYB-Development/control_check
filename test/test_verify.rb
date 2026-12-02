@@ -34,4 +34,10 @@ class TestVerify < Minitest::Test
     error = assert_raises(ControlCheck::Error) { ControlCheck::Verify.new(root, summary).matches? }
     assert_includes error.message, "Install control_check 9.9.9"
   end
+
+  def test_says_the_digest_matches_when_a_rerun_gives_the_same_report
+    root = codebase
+
+    assert ControlCheck::Verify.new(root, summary_of(root)).matches?
+  end
 end

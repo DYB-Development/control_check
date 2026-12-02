@@ -14,6 +14,7 @@ module ControlCheck
     def matches?
       refuse_another_commit
       refuse_another_version
+      true
     end
 
     private
