@@ -78,9 +78,10 @@ class TestCLI < Minitest::Test
   def test_refuses_a_command_it_does_not_know
     stderr = StringIO.new
 
-    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["verify"])
+    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["audit"])
 
-    assert_equal [64, "Usage: control_check check [--out DIR]\n"], [status, stderr.string]
+    usage = "Usage: control_check check [--out DIR]\n       control_check verify SUMMARY_FILE\n"
+    assert_equal [64, usage], [status, stderr.string]
   end
 
   def test_prints_the_summary
@@ -92,5 +93,68 @@ class TestCLI < Minitest::Test
     ControlCheck::CLI.new(root: root, stdout: stdout).run(["check", "--out", out])
 
     assert_equal File.read(File.join(out, "control_check_summary.json")), stdout.string
+  end
+
+  def run_verify(root, summary_path)
+    stdout = StringIO.new
+    stderr = StringIO.new
+    status = ControlCheck::CLI.new(root: root, stdout: stdout, stderr: stderr).run(["verify", summary_path])
+    [status, stdout.string, stderr.string]
+  end
+
+  def test_verify_says_the_digest_matches_and_exits_zero
+    root = codebase
+    _, out = run_check(root)
+
+    status, stdout, = run_verify(root, File.join(out, "control_check_summary.json"))
+
+    assert_equal [0, "The rebuilt report's digest matches the summary's digest.\n"], [status, stdout]
+  end
+
+  def test_verify_names_each_control_that_differs_and_exits_one_when_the_digest_does_not_match
+    root = codebase
+    summary = ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_h
+    summary["controls"]["encryption"] = "passed"
+    summary["report_sha256"] = "0" * 64
+    path = File.join(root, "published_summary.json")
+    File.write(path, JSON.generate(summary))
+
+    status, stdout, = run_verify(root, path)
+
+    expected = "The rebuilt report's digest does not match the summary's digest.\n" \
+               "The rerun gives a different result for encryption.\n"
+    assert_equal [1, expected], [status, stdout]
+  end
+
+  def test_verify_refuses_naming_the_summary_commit_and_exits_two_when_the_checkout_is_at_another
+    root = codebase
+    _, out = run_check(root)
+    write_files(root, "README.md" => "Later\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", "Later")
+    summary_path = File.join(out, "control_check_summary.json")
+    commit = JSON.parse(File.read(summary_path))["commit"]
+
+    status, _, stderr = run_verify(root, summary_path)
+
+    assert_equal [2, "The summary names commit #{commit}, and the checkout is not at it. " \
+                     "Check out #{commit} and run verify again.\n"], [status, stderr]
+  end
+
+  def test_verify_says_the_summary_file_is_missing_and_exits_two_when_none_is_there
+    root = codebase
+    path = File.join(root, "missing_summary.json")
+
+    status, _, stderr = run_verify(root, path)
+
+    assert_equal [2, "No summary file at #{path}.\n"], [status, stderr]
+  end
+
+  def test_verify_prints_the_usage_and_exits_64_when_given_no_summary_file
+    stderr = StringIO.new
+
+    status = ControlCheck::CLI.new(root: codebase, stdout: StringIO.new, stderr: stderr).run(["verify"])
+
+    assert_equal [64, "#{ControlCheck::CLI::USAGE}\n"], [status, stderr.string]
   end
 end

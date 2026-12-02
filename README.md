@@ -209,7 +209,60 @@ The summary names the commit, the checker version, each control as `passed` or
 - `1` when any control has a finding.
 - `2` when no `.control_check.yml` is committed at `HEAD`, or when the run stops for one of
   the reasons above.
-- `64` when the command is not `check`.
+- `64` when the command is neither `check` nor `verify`.
+
+## Verifying a published summary
+
+A summary is signed in CI with cosign, using the CI run's GitHub identity, and the signature
+is recorded in Sigstore's public log. An auditor with read access to the codebase checks the
+signature first, then has the checker rebuild the report on the commit the summary names.
+
+### 1. Check the signature with cosign
+
+The verify command does not check the signature. Check it with
+[cosign](https://docs.sigstore.dev/cosign/system_config/installation/), passing the bundle CI
+published beside the summary and the workflow that signed it:
+
+```sh
+cosign verify-blob control_check_summary.json \
+  --bundle control_check_summary.json.sigstore.json \
+  --certificate-identity "https://github.com/OWNER/REPO/.github/workflows/WORKFLOW.yml@refs/heads/main" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
+
+Replace `OWNER/REPO` with the repository, `WORKFLOW.yml` with the workflow file that signs the
+summary, and `refs/heads/main` with the branch it ran on. Cosign prints `Verified OK` when the
+signature is valid, was made by that workflow, and is in the public log. Go on to the next step
+only when it does.
+
+### 2. Rebuild the report and compare
+
+Check out the commit the summary names, install the checker version it names, and run verify
+from the root of the codebase:
+
+```sh
+git checkout <commit>
+bundle exec control_check verify control_check_summary.json
+```
+
+The command rebuilds the report from the committed code and compares the SHA-256 digest of the
+rebuilt report with the digest the summary names. It prints whether the two match. When they do
+not, it also names each control whose result differs from the summary.
+
+It refuses to run, prints a message and exits with status 2 when:
+
+- The checkout is not at the commit the summary names. The message names that commit.
+- The checker's version differs from the version the summary names. The message names the
+  version to install.
+- No summary file is at the path given.
+- The rebuilt report stops for one of the reasons the check command stops.
+
+### Verify exit status
+
+- `0` when the digests match.
+- `1` when they do not match.
+- `2` when the command refuses to run.
+- `64` when no summary file is given.
 
 ## Installation
 
