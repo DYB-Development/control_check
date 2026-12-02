@@ -26,7 +26,9 @@ class TestSupportSession < Minitest::Test
   end
 
   def test_raises_a_finding_when_the_sign_in_method_does_not_answer_through_the_support_session
-    found = result({ SWITCH => "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n" })["findings"]
+    sources = { SWITCH => "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n",
+                "lib/support.rb" => "def effective_person = nil\n" }
+    found = result(sources)["findings"]
 
     expected = [{ "finding" => "does not answer through the support session method",
                   "method" => "current_user", "file" => SWITCH, "line" => 2 }]
@@ -93,5 +95,12 @@ class TestSupportSession < Minitest::Test
                   "route" => 'post "users/:id/act", to: "users#impersonate"',
                   "file" => "config/routes.rb", "line" => 3 }]
     assert_equal expected, result(routes: routes)["findings"]
+  end
+
+  def test_stops_the_run_naming_a_support_session_method_that_is_neither_defined_nor_called
+    source = "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n"
+    error = assert_raises(ControlCheck::Error) { result({ SWITCH => source }) }
+
+    assert_includes error.message, "method effective_person"
   end
 end

@@ -25,6 +25,7 @@ module ControlCheck
 
       def findings
         refuse_missing("method #{sign_in_method}") if definitions.empty?
+        refuse_missing("method #{support_session_method}") unless support_session_method_in_code?
         not_answering_through + defined_again + stray_sign_ins + acting_as_gems + impersonating_routes
       end
 
@@ -52,6 +53,10 @@ module ControlCheck
           { "finding" => "is defined again", "method" => sign_in_method,
             "file" => definition.file, "line" => definition.line }
         end
+      end
+
+      def support_session_method_in_code?
+        @index.definitions(support_session_method).any? || @index.calls([support_session_method]).any?
       end
 
       def refuse_missing(name)
