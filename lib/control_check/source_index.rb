@@ -7,7 +7,10 @@ module ControlCheck
     Definition = Struct.new(:name, :file, :line, :calls)
     Call = Struct.new(:name, :file, :line)
 
+    attr_reader :file_count
+
     def initialize(sources)
+      @file_count = sources.size
       @definitions = []
       @calls = []
       ClassReader.read(sources) { |path| Collector.new(self, path) }

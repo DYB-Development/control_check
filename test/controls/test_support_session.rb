@@ -25,6 +25,12 @@ class TestSupportSession < Minitest::Test
     assert result["passed"]
   end
 
+  def test_counts_each_source_file_it_searched
+    sources = { SWITCH => SWITCH_SOURCE, "lib/support.rb" => "module Support\nend\n" }
+
+    assert_equal 2, result(sources)["items_checked"]
+  end
+
   def test_raises_a_finding_when_the_sign_in_method_does_not_answer_through_the_support_session
     sources = { SWITCH => "module SupportSwitch\n  def current_user\n    warden.user\n  end\nend\n",
                 "lib/support.rb" => "def effective_person = nil\n" }
