@@ -7,7 +7,7 @@ require "control_check/report"
 require "control_check/summary"
 
 class TestSummary < Minitest::Test
-  def test_names_the_commit_version_each_control_and_the_report_digest
+  def test_names_the_commit_version_control_file_digest_each_control_and_the_report_digest
     report = ControlCheck::Report.new(
       commit: "abc123", control_file: "encryption: {}\n",
       controls: { "encryption" => { "passed" => false }, "secrets" => { "passed" => true } }
@@ -16,6 +16,7 @@ class TestSummary < Minitest::Test
     expected = {
       "checker_version" => ControlCheck::VERSION,
       "commit" => "abc123",
+      "control_file_sha256" => Digest::SHA256.hexdigest("encryption: {}\n"),
       "controls" => { "encryption" => "failed", "secrets" => "passed" },
       "report_sha256" => Digest::SHA256.hexdigest(report.to_json)
     }
