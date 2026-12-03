@@ -8,11 +8,12 @@ module ControlCheck
   class Report
     CONTROL_FILE_PATH = ".control_check.yml"
 
-    def initialize(commit:, control_file:, controls:, files_read:)
+    def initialize(commit:, control_file:, controls:, files_read:, criteria: {})
       @commit = commit
       @control_file = control_file
       @controls = controls
       @files_read = files_read
+      @criteria = criteria
     end
 
     def to_h
@@ -21,6 +22,7 @@ module ControlCheck
         "commit" => @commit,
         "control_file" => { "path" => CONTROL_FILE_PATH, "sha256" => Digest::SHA256.hexdigest(@control_file) },
         "controls" => @controls,
+        "criteria" => @criteria,
         "files_read" => @files_read
       }
     end

@@ -30,7 +30,8 @@ module ControlCheck
       control_file = read_control_file
       declared = ControlFile.new(control_file).declared
       results = controls(declared)
-      Report.new(commit: @files.commit, control_file: control_file, controls: results, files_read: @files.files_read)
+      Report.new(commit: @files.commit, control_file: control_file, controls: results, files_read: @files.files_read,
+                 criteria: criteria(declared, results.keys))
     end
 
     private
@@ -41,6 +42,11 @@ module ControlCheck
       results = { "encryption" => encryption.result }
       results["secrets"] = Controls::Secrets.new(declared["secrets"] || {}, read_all(@files.paths)).result
       results.merge(declared_controls(declared))
+    end
+
+    def criteria(declared, names)
+      listed = declared.fetch("criteria", {})
+      names.to_h { |name| [name, listed.fetch(name, [])] }
     end
 
     def declared_controls(declared)

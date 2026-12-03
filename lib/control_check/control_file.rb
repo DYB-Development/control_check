@@ -7,13 +7,16 @@ module ControlCheck
   class ControlFile
     PATH = ".control_check.yml"
     ANY_NAME = "*"
+    CRITERIA = [{ "standard" => nil, "reference" => nil }].freeze
+    CONTROLS = %w[encryption secrets support_session access_trail retention].freeze
     KEYS = {
       "encryption" => nil,
       "not_sensitive" => nil,
       "secrets" => { "sample_values" => [{ "file" => nil, "line" => nil }] },
       "support_session" => { "sign_in_method" => nil, "support_session_method" => nil, "sign_in_files" => nil },
       "access_trail" => { "recording_call" => nil, "actions" => nil },
-      "retention" => { ANY_NAME => { "period" => nil, "job" => nil, "gem" => nil } }
+      "retention" => { ANY_NAME => { "period" => nil, "job" => nil, "gem" => nil } },
+      "criteria" => CONTROLS.to_h { |name| [name, CRITERIA] }
     }.freeze
 
     def initialize(source)
@@ -23,10 +26,23 @@ module ControlCheck
     def declared
       declared = YAML.safe_load(@source) || {}
       refuse_unknown(declared, KEYS, [])
+      refuse_incomplete_criteria(declared.fetch("criteria", {}) || {})
       declared
     end
 
     private
+
+    def refuse_incomplete_criteria(criteria)
+      criteria.each do |control, entries|
+        Array(entries).product(CRITERIA.first.keys).each { |entry, key| refuse_missing(entry, key, control) }
+      end
+    end
+
+    def refuse_missing(entry, key, control)
+      return if entry.is_a?(Hash) && !entry[key].to_s.strip.empty?
+
+      raise Error, "#{PATH} lists a criterion under criteria.#{control} with no #{key}."
+    end
 
     def refuse_unknown(value, keys, path)
       case [keys, value]

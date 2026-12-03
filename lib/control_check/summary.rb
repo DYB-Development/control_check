@@ -15,11 +15,9 @@ module ControlCheck
         "checker_version" => report["checker_version"],
         "commit" => report["commit"],
         "control_file_sha256" => report["control_file"]["sha256"],
-        "controls" => each_control(report) { |result| result["passed"] ? "passed" : "failed" },
         "files_read" => report["files_read"],
-        "items_checked" => each_control(report) { |result| result["items_checked"] },
         "report_sha256" => Digest::SHA256.hexdigest(@report.to_json)
-      }
+      }.merge(per_control(report)).sort.to_h
     end
 
     def to_json(*)
@@ -27,6 +25,14 @@ module ControlCheck
     end
 
     private
+
+    def per_control(report)
+      {
+        "controls" => each_control(report) { |result| result["passed"] ? "passed" : "failed" },
+        "criteria" => report["criteria"].sort.to_h,
+        "items_checked" => each_control(report) { |result| result["items_checked"] }
+      }
+    end
 
     def each_control(report)
       report["controls"].sort.to_h { |name, result| [name, yield(result)] }
