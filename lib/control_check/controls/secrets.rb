@@ -27,16 +27,20 @@ module ControlCheck
 
       def result
         found = findings
-        { "passed" => found.empty?, "findings" => found }
+        { "passed" => found.empty?, "findings" => found, "items_checked" => scanned.size }
       end
 
       private
 
       def findings
         refuse_missing_sample_files
-        sorted = @sources.reject { |path, _| path.match?(ENCRYPTED_CREDENTIALS) }.sort
+        sorted = scanned.sort
         sorted.filter_map { |path, _| secrets_file(path) } +
           sorted.flat_map { |path, source| shaped_values(path, source) }
+      end
+
+      def scanned
+        @sources.reject { |path, _| path.match?(ENCRYPTED_CREDENTIALS) }
       end
 
       def refuse_missing_sample_files
