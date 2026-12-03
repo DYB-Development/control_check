@@ -34,6 +34,15 @@ class TestCommittedFiles < Minitest::Test
                  ControlCheck::CommittedFiles.new(dir).read_all(["a.rb", "b/c.txt"]))
   end
 
+  def test_counts_each_file_it_read_once
+    dir = build_repo("a.rb" => "one\n", "b.rb" => "two\n", "c.rb" => "three\n")
+    files = ControlCheck::CommittedFiles.new(dir)
+    files.read("a.rb")
+    files.read_all(["a.rb", "b.rb"])
+
+    assert_equal 2, files.files_read
+  end
+
   def test_reads_a_submodule_as_empty_and_goes_on_to_the_next_file
     dir = build_repo("a.rb" => "one\n", "z.rb" => "two\n")
     git(dir, "update-index", "--add", "--cacheinfo", "160000,#{"1" * 40},m_sub")
