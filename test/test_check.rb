@@ -28,8 +28,8 @@ class TestCheck < Minitest::Test
   end
 
   def test_reports_the_standard_criteria_the_control_file_lists_for_a_control
-    root = build_repo(".control_check.yml" => "encryption: {}\ncriteria:\n  encryption:\n    - standard: SOC 2\n      " \
-                                              "reference: CC6.1\n")
+    control_file = "encryption: {}\ncriteria:\n  encryption:\n    - standard: SOC 2\n      reference: CC6.1\n"
+    root = build_repo(".control_check.yml" => control_file)
 
     criteria = ControlCheck::Check.new(root).report.to_h["criteria"]["encryption"]
 
