@@ -45,4 +45,13 @@ class TestSummary < Minitest::Test
 
     assert_equal first, control_file_digest(root)
   end
+
+  def test_gives_another_control_file_digest_when_the_control_file_changes
+    root = codebase("class User\n  encrypts :ssn, :dob\nend\n")
+    first = control_file_digest(root)
+    write_files(root, ".control_check.yml" => "#{CONTROL_FILE}    - dob\n")
+    git(root, "commit", "-q", "-am", "Name another attribute")
+
+    refute_equal first, control_file_digest(root)
+  end
 end
