@@ -20,10 +20,11 @@ class TestSummary < Minitest::Test
     ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_h.fetch("control_file_sha256")
   end
 
-  def test_names_the_commit_version_control_file_digest_each_control_files_read_and_the_report_digest
+  def test_names_the_commit_version_control_file_digest_each_control_files_read_items_checked_and_report_digest
     report = ControlCheck::Report.new(
       commit: "abc123", control_file: "encryption: {}\n",
-      controls: { "encryption" => { "passed" => false }, "secrets" => { "passed" => true } }, files_read: 5
+      controls: { "encryption" => { "passed" => false, "items_checked" => 2 },
+                  "secrets" => { "passed" => true, "items_checked" => 6 } }, files_read: 5
     )
 
     expected = {
@@ -32,10 +33,21 @@ class TestSummary < Minitest::Test
       "control_file_sha256" => Digest::SHA256.hexdigest("encryption: {}\n"),
       "controls" => { "encryption" => "failed", "secrets" => "passed" },
       "files_read" => 5,
+      "items_checked" => { "encryption" => 2, "secrets" => 6 },
       "report_sha256" => Digest::SHA256.hexdigest(report.to_json)
     }
 
     assert_equal expected, JSON.parse(ControlCheck::Summary.new(report).to_json)
+  end
+
+  def test_names_how_many_items_each_control_checked_including_none
+    report = ControlCheck::Report.new(
+      commit: "abc123", control_file: "encryption: {}\n", files_read: 4,
+      controls: { "secrets" => { "passed" => true, "items_checked" => 4 },
+                  "encryption" => { "passed" => true, "items_checked" => 0 } }
+    )
+
+    assert_equal({ "encryption" => 0, "secrets" => 4 }, ControlCheck::Summary.new(report).to_h["items_checked"])
   end
 
   def test_names_how_many_committed_files_the_run_read
