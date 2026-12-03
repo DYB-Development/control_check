@@ -20,7 +20,7 @@ class TestSummary < Minitest::Test
     ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_h.fetch("control_file_sha256")
   end
 
-  def test_names_the_commit_version_control_file_digest_each_control_and_the_report_digest
+  def test_names_the_commit_version_control_file_digest_each_control_files_read_and_the_report_digest
     report = ControlCheck::Report.new(
       commit: "abc123", control_file: "encryption: {}\n",
       controls: { "encryption" => { "passed" => false }, "secrets" => { "passed" => true } }, files_read: 5
@@ -31,10 +31,17 @@ class TestSummary < Minitest::Test
       "commit" => "abc123",
       "control_file_sha256" => Digest::SHA256.hexdigest("encryption: {}\n"),
       "controls" => { "encryption" => "failed", "secrets" => "passed" },
+      "files_read" => 5,
       "report_sha256" => Digest::SHA256.hexdigest(report.to_json)
     }
 
     assert_equal expected, JSON.parse(ControlCheck::Summary.new(report).to_json)
+  end
+
+  def test_names_how_many_committed_files_the_run_read
+    root = codebase("class User\n  encrypts :ssn\nend\n")
+
+    assert_equal 2, ControlCheck::Summary.new(ControlCheck::Check.new(root).report).to_h["files_read"]
   end
 
   def test_gives_the_same_control_file_digest_at_two_commits_that_hold_the_same_control_file
