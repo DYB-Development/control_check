@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- The summary holds the SHA-256 of the control file the run read, so a published control file can be matched to the results it produced.
+- The summary and report say how many committed files the run read.
+- The summary and report say how many items each control checked, and a control that checked none shows zero.
+- A control file can list, under a top-level `criteria` section, the published standard criteria each control supports, and the summary and report carry them.
+- A criterion with no standard or no reference stops the run with a message naming the control.
+
 ## [0.2.0] - 2026-12-02
 
 ### Changed
