@@ -194,15 +194,27 @@ The check stops, writes no report, prints a message and exits with status 2 when
 
 ### The report
 
-The report names the commit, the checker version and the SHA-256 digest of the control
-file, and holds each control's result. Its keys are sorted and it holds no time, so two
-runs on one commit with one checker version write the same bytes.
+The report names the commit, the checker version, the SHA-256 digest of the control
+file and the number of committed files the run read, and holds each control's result. Its
+keys are sorted and it holds no time, so two runs on one commit with one checker version
+write the same bytes.
+
+Each control's result names under `items_checked` how many items the control checked, and
+says `0` when it checked none:
+
+- Encryption: each attribute the control file names.
+- Support session: each committed Ruby file it searched under `app/`, `hubs/`, `lib/` and
+  `config/`.
+- Access trail: each action the control file names.
+- Retention: each record the control file names.
+- Secrets: each committed file it scanned, leaving out encrypted credentials files.
 
 ### The summary
 
 The summary names the commit, the checker version, the SHA-256 digest of the control
-file as committed at that commit, each control as `passed` or `failed`, and the SHA-256
-digest of the report file. A repo that publishes its control file lets a reader confirm
+file as committed at that commit, each control as `passed` or `failed`, the number of
+committed files the run read under `files_read`, how many items each control checked under
+`items_checked`, and the SHA-256 digest of the report file. A repo that publishes its control file lets a reader confirm
 it is the file the results came from.
 
 ### Exit status
