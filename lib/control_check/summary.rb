@@ -14,6 +14,7 @@ module ControlCheck
       {
         "checker_version" => report["checker_version"],
         "commit" => report["commit"],
+        "control_file_sha256" => report["control_file"]["sha256"],
         "controls" => report["controls"].sort.to_h { |name, result| [name, result["passed"] ? "passed" : "failed"] },
         "report_sha256" => Digest::SHA256.hexdigest(@report.to_json)
       }

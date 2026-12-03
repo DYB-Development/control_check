@@ -200,8 +200,10 @@ runs on one commit with one checker version write the same bytes.
 
 ### The summary
 
-The summary names the commit, the checker version, each control as `passed` or
-`failed`, and the SHA-256 digest of the report file.
+The summary names the commit, the checker version, the SHA-256 digest of the control
+file as committed at that commit, each control as `passed` or `failed`, and the SHA-256
+digest of the report file. A repo that publishes its control file lets a reader confirm
+it is the file the results came from.
 
 ### Exit status
 
