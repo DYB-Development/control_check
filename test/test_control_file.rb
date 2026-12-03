@@ -52,4 +52,11 @@ class TestControlFile < Minitest::Test
 
     assert_includes error.message, "criteria.retention"
   end
+
+  def test_stops_the_run_naming_the_control_whose_criterion_is_not_a_standard_and_reference
+    source = "criteria:\n  secrets:\n    - SOC 2 CC6.1\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "criteria.secrets"
+  end
 end

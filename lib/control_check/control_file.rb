@@ -39,7 +39,7 @@ module ControlCheck
     end
 
     def refuse_missing(entry, key, control)
-      return unless entry.is_a?(Hash) && entry[key].to_s.strip.empty?
+      return if entry.is_a?(Hash) && !entry[key].to_s.strip.empty?
 
       raise Error, "#{PATH} lists a criterion under criteria.#{control} with no #{key}."
     end
