@@ -86,6 +86,24 @@ secrets:
       line: 2
 ```
 
+To name the criteria from published standards that a control supports, add a `criteria`
+section listing, under each control's name, a `standard` and a `reference` for each
+criterion. The controls it may name are `encryption`, `secrets`, `support_session`,
+`access_trail` and `retention`. The list only records which requirement each control
+relates to, and the checker does not judge whether the repo meets it:
+
+```yaml
+criteria:
+  encryption:
+    - standard: SOC 2
+      reference: CC6.1
+    - standard: PCI DSS
+      reference: "3.5"
+  retention:
+    - standard: GDPR
+      reference: Article 5(1)(e)
+```
+
 Run the check from the root of the codebase:
 
 ```sh
@@ -190,6 +208,8 @@ The check stops, writes no report, prints a message and exits with status 2 when
   not committed. The message names it.
 - The control file holds a key the checker does not know, at any level. The message names
   the key.
+- A criterion under `criteria` has no `standard` or no `reference`, or is not written as
+  the two. The message names the control.
 - A Ruby file a control reads, or `db/schema.rb`, does not parse. The message names its path.
 
 ### The report
@@ -209,12 +229,16 @@ says `0` when it checked none:
 - Retention: each record the control file names.
 - Secrets: each committed file it scanned, leaving out encrypted credentials files.
 
+The report's `criteria` names, under each control the run checked, the criteria the
+control file lists for it, and an empty list for a control it lists none for.
+
 ### The summary
 
 The summary names the commit, the checker version, the SHA-256 digest of the control
-file as committed at that commit, each control as `passed` or `failed`, the number of
-committed files the run read under `files_read`, how many items each control checked under
-`items_checked`, and the SHA-256 digest of the report file. A repo that publishes its control file lets a reader confirm
+file as committed at that commit, each control as `passed` or `failed`, the standard
+criteria each control supports under `criteria`, the number of committed files the run read
+under `files_read`, how many items each control checked under `items_checked`, and the
+SHA-256 digest of the report file. A repo that publishes its control file lets a reader confirm
 it is the file the results came from.
 
 ### Exit status
