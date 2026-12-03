@@ -30,7 +30,8 @@ module ControlCheck
       control_file = read_control_file
       declared = ControlFile.new(control_file).declared
       results = controls(declared)
-      Report.new(commit: @files.commit, control_file: control_file, controls: results, files_read: @files.files_read)
+      Report.new(commit: @files.commit, control_file: control_file, controls: results, files_read: @files.files_read,
+                 criteria: declared.fetch("criteria", {}))
     end
 
     private

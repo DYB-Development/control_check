@@ -27,6 +27,15 @@ class TestCheck < Minitest::Test
     assert_equal 3, ControlCheck::Check.new(codebase).report.to_h["files_read"]
   end
 
+  def test_reports_the_standard_criteria_the_control_file_lists_for_a_control
+    root = build_repo(".control_check.yml" => "encryption: {}\ncriteria:\n  encryption:\n    - standard: SOC 2\n      " \
+                                              "reference: CC6.1\n")
+
+    criteria = ControlCheck::Check.new(root).report.to_h["criteria"]["encryption"]
+
+    assert_equal [{ "standard" => "SOC 2", "reference" => "CC6.1" }], criteria
+  end
+
   def test_reports_that_a_control_checked_no_items_when_the_control_file_names_none
     root = build_repo(".control_check.yml" => "encryption: {}\n")
 
