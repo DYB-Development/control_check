@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "open3"
-require "set"
 require "stringio"
 require_relative "error"
 
