@@ -30,4 +30,12 @@ class TestControlFile < Minitest::Test
 
     assert_includes error.message, "secrets.sample_values.path"
   end
+
+  def test_reads_the_standard_criteria_listed_for_a_control
+    source = "criteria:\n  encryption:\n    - standard: SOC 2\n      reference: CC6.1\n"
+
+    criteria = ControlCheck::ControlFile.new(source).declared["criteria"]
+
+    assert_equal({ "encryption" => [{ "standard" => "SOC 2", "reference" => "CC6.1" }] }, criteria)
+  end
 end
