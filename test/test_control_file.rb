@@ -45,4 +45,11 @@ class TestControlFile < Minitest::Test
 
     assert_includes error.message, "criteria.encryption"
   end
+
+  def test_stops_the_run_naming_the_control_whose_criterion_has_no_reference
+    source = "criteria:\n  retention:\n    - standard: GDPR\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "criteria.retention"
+  end
 end

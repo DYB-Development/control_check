@@ -34,7 +34,7 @@ module ControlCheck
 
     def refuse_incomplete_criteria(criteria)
       criteria.each do |control, entries|
-        Array(entries).each { |entry| refuse_missing(entry, "standard", control) }
+        Array(entries).product(CRITERIA.first.keys).each { |entry, key| refuse_missing(entry, key, control) }
       end
     end
 
