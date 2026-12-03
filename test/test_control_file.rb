@@ -38,4 +38,11 @@ class TestControlFile < Minitest::Test
 
     assert_equal({ "encryption" => [{ "standard" => "SOC 2", "reference" => "CC6.1" }] }, criteria)
   end
+
+  def test_stops_the_run_naming_the_control_whose_criterion_has_no_standard
+    source = "criteria:\n  encryption:\n    - reference: CC6.1\n"
+    error = assert_raises(ControlCheck::Error) { ControlCheck::ControlFile.new(source).declared }
+
+    assert_includes error.message, "criteria.encryption"
+  end
 end

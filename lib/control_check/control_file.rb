@@ -26,10 +26,23 @@ module ControlCheck
     def declared
       declared = YAML.safe_load(@source) || {}
       refuse_unknown(declared, KEYS, [])
+      refuse_incomplete_criteria(declared.fetch("criteria", {}) || {})
       declared
     end
 
     private
+
+    def refuse_incomplete_criteria(criteria)
+      criteria.each do |control, entries|
+        Array(entries).each { |entry| refuse_missing(entry, "standard", control) }
+      end
+    end
+
+    def refuse_missing(entry, key, control)
+      return unless entry.is_a?(Hash) && entry[key].to_s.strip.empty?
+
+      raise Error, "#{PATH} lists a criterion under criteria.#{control} with no #{key}."
+    end
 
     def refuse_unknown(value, keys, path)
       case [keys, value]
