@@ -32,12 +32,24 @@ class TestSummary < Minitest::Test
       "commit" => "abc123",
       "control_file_sha256" => Digest::SHA256.hexdigest("encryption: {}\n"),
       "controls" => { "encryption" => "failed", "secrets" => "passed" },
+      "criteria" => {},
       "files_read" => 5,
       "items_checked" => { "encryption" => 2, "secrets" => 6 },
       "report_sha256" => Digest::SHA256.hexdigest(report.to_json)
     }
 
     assert_equal expected, JSON.parse(ControlCheck::Summary.new(report).to_json)
+  end
+
+  def test_names_the_standard_criteria_listed_for_each_control
+    criteria = { "secrets" => [], "encryption" => [{ "standard" => "SOC 2", "reference" => "CC6.1" }] }
+    report = ControlCheck::Report.new(
+      commit: "abc123", control_file: "encryption: {}\n", files_read: 4, criteria: criteria,
+      controls: { "secrets" => { "passed" => true, "items_checked" => 4 },
+                  "encryption" => { "passed" => true, "items_checked" => 0 } }
+    )
+
+    assert_equal criteria.sort.to_h, ControlCheck::Summary.new(report).to_h["criteria"]
   end
 
   def test_names_how_many_items_each_control_checked_including_none
