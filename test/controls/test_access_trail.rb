@@ -29,6 +29,12 @@ class TestAccessTrail < Minitest::Test
     assert result["passed"]
   end
 
+  def test_counts_each_named_action_it_checked
+    config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show] })
+
+    assert_equal 2, result(config: config)["items_checked"]
+  end
+
   def test_raises_a_finding_naming_the_controller_and_each_named_action_that_makes_no_recording_call
     config = CONFIG.merge("actions" => { "Integrations::CallsController" => %w[index show] })
 

@@ -19,7 +19,7 @@ module ControlCheck
 
       def result
         found = findings
-        { "passed" => found.empty?, "findings" => found }
+        { "passed" => found.empty?, "findings" => found, "items_checked" => @index.file_count }
       end
 
       private

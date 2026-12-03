@@ -85,6 +85,12 @@ class TestSecrets < Minitest::Test
                     "config/credentials/production.yml.enc" => ciphertext })["passed"]
   end
 
+  def test_counts_each_file_it_scanned_leaving_out_encrypted_credentials
+    sources = { "config/credentials.yml.enc" => "", "config/storage.yml" => "", "README.md" => "" }
+
+    assert_equal 2, result(sources)["items_checked"]
+  end
+
   def test_passes_a_line_the_control_file_names_as_a_sample_value
     fixture = "stripe:\n  secret_key: sk_test_#{"x9" * 12}\n  other_key: sk_test_#{"y8" * 12}\n"
     config = { "sample_values" => [{ "file" => "test/fixtures/stripe.yml", "line" => 2 }] }
