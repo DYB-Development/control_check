@@ -9,15 +9,16 @@ class TestReport < Minitest::Test
   CONTROL_FILE = "encryption:\n  User:\n    - ssn\n"
 
   def report(controls = { "encryption" => { "passed" => true } })
-    ControlCheck::Report.new(commit: "abc123", control_file: CONTROL_FILE, controls: controls)
+    ControlCheck::Report.new(commit: "abc123", control_file: CONTROL_FILE, controls: controls, files_read: 4)
   end
 
-  def test_names_the_commit_checker_version_and_control_file_digest_and_no_time
+  def test_names_the_commit_checker_version_control_file_digest_and_files_read_and_no_time
     expected = {
       "checker_version" => ControlCheck::VERSION,
       "commit" => "abc123",
       "control_file" => { "path" => ".control_check.yml", "sha256" => Digest::SHA256.hexdigest(CONTROL_FILE) },
-      "controls" => { "encryption" => { "passed" => true } }
+      "controls" => { "encryption" => { "passed" => true } },
+      "files_read" => 4
     }
 
     assert_equal expected, JSON.parse(report.to_json)

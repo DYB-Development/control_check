@@ -23,6 +23,10 @@ class TestCheck < Minitest::Test
     ], attributes
   end
 
+  def test_names_how_many_committed_files_the_run_read
+    assert_equal 3, ControlCheck::Check.new(codebase).report.to_h["files_read"]
+  end
+
   def test_writes_a_report_when_the_app_folder_holds_files_that_are_not_ruby
     root = build_repo(
       ".control_check.yml" => "encryption:\n  User:\n    - ssn\n",
