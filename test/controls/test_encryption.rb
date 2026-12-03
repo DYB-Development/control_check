@@ -26,6 +26,12 @@ class TestEncryption < Minitest::Test
     assert_equal [{ "class" => "User", "attribute" => "ssn", "encrypted" => true }], result["attributes"]
   end
 
+  def test_counts_each_attribute_it_checked
+    result = ControlCheck::Controls::Encryption.new({ "User" => %w[ssn phone] }, index, schema).result
+
+    assert_equal 2, result["items_checked"]
+  end
+
   def test_raises_a_finding_for_an_attribute_left_unencrypted
     result = ControlCheck::Controls::Encryption.new({ "User" => %w[ssn phone] }, index, schema).result
 
