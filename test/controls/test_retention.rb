@@ -25,6 +25,10 @@ class TestRetention < Minitest::Test
     assert_equal expected, result["records"]
   end
 
+  def test_counts_each_named_record_it_checked
+    assert_equal 1, result["items_checked"]
+  end
+
   def test_passes_when_each_deletion_job_exists_and_is_scheduled
     assert result["passed"]
   end
